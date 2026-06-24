@@ -1,360 +1,464 @@
 {% extends 'layout/base.html' %}
+{% load static %}
 
-{% block title %}NMDC Steel Limited{% endblock %}
+{% block title %}Blast Furnace Monitoring - IoT Platform{% endblock %}
 
-{% block content %}{% load static %}
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header Summary -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Blast Furnace Dashboard</h1>
+            <p class="text-muted mb-0">Real-time telemetric monitoring system</p>
+        </div>
+        <div class="d-flex align-items-center">
+            <span class="badge bg-success me-2 p-2" id="connection-status">● SYSTEM ONLINE</span>
+            <span class="text-muted" id="last-updated">Last Updated: Just now</span>
+        </div>
+    </div>
 
-</head>
-<body>
-
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Left Panel -->
-            <div class="col-md-5">
-                <div class="card">
-                    <div class="card-body">
-                        <!-- Blast Pressure Table -->
-                        <table class="table table-borderless table-striped">
-                            <tbody>                           
-                            <tr>
-                                <td><p>COLD BLAST PRESSURE:</p></td>
-                                <td><input type="text" id="cold_blast_pressure" class="form-control rounded-pill" placeholder="" value="{{latest_blast_pressure.cold_blast_pressure}}"></td>
-                                <td>Kg/Cm2</td>
-                            </tr>
-                            <tr>
-                                <td><p>HOT BLAST PRESSURE:</p></td>
-                                <td><input type="text" id="hot_blast_pressure" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_pressure.hot_blast_pressure }}"></td>
-                                <td>Kg/Cm2</td>
-                            </tr>
-                            <tr>
-                                <td><p>COLD BLAST FLOW:</p></td>
-                                <td><input type="text" id="cold_blast_flow" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_pressure.cold_blast_flow }}"></td>
-                                <td>Nm3/h</td>
-                            </tr>
-                            <tr>
-                                <td><div class="d-flex"><p>HOT BLAST FLOW:</p></td>
-                                <td><input type="text" id="hot_blast_flow" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.hot_blast_flow }}"></td>
-                                <td>Nm3/h</td></div>
-                            </tr>
-                            <tr>
-                                <td><div class="d-flex"><p>HOT BLAST TEMPERATURE:</p></td>
-                                <td><input type="text" id="hot_blast_temperature" class="form-control rounded-pill" placeholder=""value="{{  latest_blast_pressure.hot_blast_temperature }}"></td>
-                                <td>°C</td></div><td><div class="d-inline-flex "></td>
-                            </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>RAFT:</p></td>
-                                    <td><input type="text" id="raft" class="form-control rounded-pill" placeholder=""value="{{  latest_blast_pressure.raft}}"></td>
-                                    <td>°C</td>  
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="me-2">NEW CALC.:</span> <!-- Add label before input -->
-                                            <input type="text" id="new_calc" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_pressure.new_calc}}">
-                                        </div>
-                                    </td>                                  
-                                </tr>                                
-                                <tr>
-                                    <td><div class="d-flex"><p>TOP PRESSURE:</p></td>
-                                    <td><input type="text" id="top_pressure" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.top_pressure}}"></td>
-                                    <td>Kg/Cm2</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>D - PRESSURE BURDEN:</p></td>
-                                    <td><input type="text" id="d_pressure_burden" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.d_pressure_burden }}"></td>
-                                    <td>Kg/Cm2</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>DISCHARGE LEVEL:</p></td>
-                                    <td><input type="text" id="discharge_level" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.discharge_level }}"></td>
-                                    <td>m</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>CURRENT BURDEN LEVEL:</p></td>
-                                    <td><input type="text" id="current_burden_level" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.current_burden_level }}"></td>
-                                    <td>m</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>MOISTURE IN HOT BLAST:</p></td>
-                                    <td><input type="text" id="moisture_in_hot_blast" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.moisture_in_hot_blast }}"></td>
-                                    <td>Gr/Nm3</td></div></td>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-inline-flex"><p>COAL INJECTION RATE:</p></td>
-                                    <td><input type="text" id="coal_injection_rate_ton" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.coal_injection_rate }}"><td>Ton/hr</td></td>
-                                    <td>
-                                        <div class="d-inline-flex align-items-center">
-                                            <span class="me-2">SP:</span> <!-- Add label before input -->
-                                            <input type="text" id="sp" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_pressure.sp }}">
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>COAL INJECTION RATE:</p></td>
-                                    <td><input type="text" id="coal_injection_rate" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.coal_injection_rate }}"></td>
-                                    <td>Kg/THM</td></div>
-                                </tr>
-                                
-                                <tr>
-                                    <td><div class="d-flex"><p>OXYGEN INJECTION:</p></td>
-                                    <td><input type="text" id="oxygen_injection" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.oxygen_injection }}"></td>
-                                    <td>nm3/hr</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>TOP_DP:</p></td>
-                                    <td><input type="text" id="top_dp" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.top_dp }}"></td>
-                                    <td>kg/Cm2</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>MID_DP:</p></td>
-                                    <td><input type="text" id="mid_dp" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_pressure.mid_dp }}"></td>
-                                    <td>kg/Cm2</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>BOTTOM_DP:</p></td>
-                                    <td><input type="text" id="bottom_dp" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.bottom_dp }}"></td>
-                                    <td>kg/Cm2</td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-inline-flex"><p>BOTTOM(K)/MID(K):</p></td>
-                                    <td><input type="text" id="bottom_k" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.bottom_k }}"></td></div>
-                                    <td><div class="d-inline-flex"><input type="text" id="mid_k" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.mid_k }}"></td></div>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex"><p>PERMEABILITY(K-SUM):</p></td>
-                                    <td><input type="text" id="permeability_k_sum" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.permeability_k_sum }}"></td></div>
-                                </tr>
-                                <tr>
-                                    <td><p>CHARGE PER SHIFT:</p></td>
-                                    <td><div class="d-flex"><p>A&nbsp;&nbsp;<input type="text" id="charge_shift_a" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.charge_shift_a }}"></p></div></td>
-                                    <td><div class="d-flex"><p>B&nbsp;&nbsp;<input type="text" id="charge_shift_b" class="form-control rounded-pill" placeholder="" value="{{  latest_blast_pressure.charge_shift_b }}"></p></div></td>
-                                    <td><div class="d-flex"><p>C&nbsp;&nbsp;<input type="text" id="charge_shift_c" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_pressure.charge_shift_c }}"></p></div></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+    <!-- Main Grid -->
+    <div class="row">
+        <!-- Left Panel (Blast Pressure telemetry) -->
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="card-title mb-0">Blast Pressure & Flow Parameters</h5>
+                    <span class="text-xs text-indigo-300">Live feed</span>
                 </div>
-            </div>
-
-                <!-- Right Panel -->
-            <div class="col-md-7">
-                <div class="row">
-                    <!-- Blast Flow Table -->
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <table class="table table-borderless table-striped">
-                                    <tbody>
-                                        <tr style=" vertical-align: middle">
-                                            <td><p>HOT METAL<br> TEMP.</p>{{latest_blast_flow.hot_metal_temp }}</td>
-                                            <td><div class="d-inline-flex"><p>TH-1&nbsp;&nbsp;<input type="text" id="hot_metal_temp_th1" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_flow.hot_metal_temp_th1 }}"></p>°C</div></td>
-                                            <td><div class="d-inline-flex"><p>TH-2&nbsp;&nbsp;<input type="text" id="hot_metal_temp_th2" class="form-control rounded-pill" placeholder="" value="{{latest_blast_flow.hot_metal_temp_th2 }}"></p>°C</div></td>
-                                            <td><div class="d-inline-flex"><p>TH-3&nbsp;&nbsp;<input type="text" id="hot_metal_temp_th3" class="form-control rounded-pill" placeholder="" value="{{latest_blast_flow.hot_metal_temp_th3 }}"></p>°C</div></td>
-                                            <td><div class="d-inline-flex"><p>TH-4&nbsp;&nbsp;<input type="text" id="hot_metal_temp_th4" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_flow.hot_metal_temp_th4 }}"></p>°C</div></td>
-                                        </tr>                    
-                                        <tr style=" vertical-align: middle">
-                                            <td><p>UPTAKE <br> TEMP.</p>{{latest_blast_flow.uptake_temp }}</td>
-                                            <td><div class="d-inline-flex"><p>A&nbsp;&nbsp;<input type="text" id="uptake_temp_a" class="form-control rounded-pill" placeholder="" value="{{latest_blast_flow.uptake_temp_a }}"></p>°C</div></td>
-                                            <td><div class="d-inline-flex"><p>B&nbsp;&nbsp;<input type="text" id="uptake_temp_b" class="form-control rounded-pill" placeholder="" value="{{ latest_blast_flow.uptake_temp_b }}"></p>°C</div></td>
-                                            <td><div class="d-inline-flex"><p>C&nbsp;&nbsp;<input type="text" id="uptake_temp_c" class="form-control rounded-pill" placeholder="" value="{{latest_blast_flow.uptake_temp_c}}"></p>°C</div></td>
-                                            <td><div class="d-inline-flex"><p>D&nbsp;&nbsp;<input type="text" id="uptake_temp_d" class="form-control rounded-pill" placeholder="" value="{{latest_blast_flow.uptake_temp_d }}"></p>°C</div></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-        
-                    <!-- Temperature Table -->
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <table class="table table-borderless table-striped">
-                                    <thead class="table-dark">
-                                        <tr>
-                                            <th>PARAMETER</th>
-                                            <th>TOTAL FLOW</th>
-                                            <th>PRESSURE</th>
-                                            <th></th>
-                                            <th>TANK LEVEL</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <th>PARAMETER</th>
-                                            <th>TOTAL FLOW</th>
-                                            <th>PRESSURE</th>
-                                            <th></th>
-                                            <th>TANK LEVEL</th>
-                                        </tr>
-                                    </thead>                                    
-                                        <tr>
-                                            <td>TUYERE COOLING</td>
-                                            <td style="font-size: 12px"><input type="text" id="tuyere_cooling_flow" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.tuyere_cooling_total_flow}}"> m3/hr</td>
-                                            <td style="font-size: 12px"><input type="text" id="tuyere_cooling_pressure_1" class="form-control rounded-pill" placeholder="" value="{{ latest_temperature.tuyere_cooling_pressure_1}}"></div> kg/cm2</td>
-                                            <td style="font-size: 12px"><input type="text" id="tuyere_cooling_pressure_2" class="form-control rounded-pill" placeholder="" value="{{ latest_temperature.tuyere_cooling_pressure_2}}"></div> kg/cm2</td>
-                                            <td style="font-size: 12px"><input type="text" id="tuyere_cooling_tank_level" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.tuyere_cooling_tank_level}}"> %</td>
-                                        </tr>
-                                        <tr>
-                                            <td>STACK COOLING</td>
-                                            <td style="font-size: 12px"><input type="text" id="stack_cooling_flow" class="form-control rounded-pill" placeholder="" value="{{ latest_temperature.stack_cooling_total_flow}}"> m3/hr</td>
-                                            <td style="font-size: 12px"><input type="text" id="stack_cooling_pressure" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.stack_cooling_pressure}}"> kg/cm2</td>
-                                            <td></td>
-                                            <td style="font-size: 12px"><input type="text" id="stack_cooling_tank_level" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.stack_cooling_tank_level}}"> %</td>
-                                        </tr>
-                                        <tr>
-                                            <td>HEARTH & BOTTOM</td>
-                                            <td style="font-size: 12px"><input type="text" id="hearth_bottom_flow" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.hearth_bottom_total_flow}}"> m3/hr</td>
-                                            <td style="font-size: 12px"><input type="text" id="hearth_bottom_pressure" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.hearth_bottom_pressure}}"> kg/cm2</td>
-                                            <td></td>
-                                            <td style="font-size: 12px"><input type="text" id="hearth_bottom_tank_level" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.hearth_bottom_tank_level}}"> %</td>
-                                        </tr>
-                                        <tr>
-                                            <td>SECONDARY COOLING</td>
-                                            <td style="font-size: 12px"><input type="text" id="secondary_cooling_flow" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.secondary_cooling_total_flow}}"> m3/hr</td>
-                                            <td style="font-size: 12px"><input type="text" id="secondary_cooling_pressure" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.secondary_cooling_pressure}}"> kg/cm2</td>
-                                            <td></td>
-                                            <td style="font-size: 12px"><input type="text" id="secondary_cooling_tank_level" class="form-control rounded-pill" placeholder="" value="{{ latest_temperature.secondary_cooling_tank_level}}"> %</td>
-                                        </tr>
-                                        <tr>
-                                            <td>BLT COOLING FLOW</td>
-                                            <td style="font-size: 12px"><input type="text" id="blt_cooling_flow" class="form-control rounded-pill" placeholder="" value="{{ latest_temperature.blt_cooling_flow_total_flow}}"> m3/hr</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td style="font-size: 12px"><input type="text" id="blt_cooling_tank_level" class="form-control rounded-pill" placeholder="" value="{{ latest_temperature.blt_cooling_tank_level}}"> Mm</td>
-                                        </tr>
-                                        <tr>
-                                            <td>HEAT LOAD <br>(GJ/hr)</td>
-                                            <td style="font-size: 13px"><div class="d-inline-flex"><p>STACK&nbsp;&nbsp;<input type="text" id="heat_load_flow" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.heat_load_total_flow}}"></p></div></td>
-                                            <td style="font-size: 13px"><div class="d-inline-flex"><p>TUYERE&nbsp;&nbsp;<input type="text" id="heat_load_pressure" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.heat_load_pressure}}"></p></div></td>
-                                            <td></td>
-                                            <td style="font-size: 13px"><div class="d-inline-flex"><p>HEARTH&nbsp;&nbsp;<input type="text" id="heat_load_tank_level" class="form-control rounded-pill" placeholder="" value="{{latest_temperature.heat_load_tank_level}}"></p></div></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>   
-        
-                    <!-- CPP/PCI Weights Table -->
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <table class="table table-borderless table-striped">
-                                    <tbody>
-                                    <tr>
-                                        <td>FEED TANK-1:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="feed_tank_1" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.feed_tank_1}}">Ton
-                                            </div>
-                                        </td>
-                                        <td>PCI N2 SUPPLY PR:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="pci_n2_supply_pr" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.pci_n2_supply_pr}}">kg/cm2
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>FEED TANK-2:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="feed_tank_2" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.feed_tank_2}}">Ton
-                                            </div>
-                                        </td>
-                                        <td>INST. SUPPLY PR:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="inst_supply_pr" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.inst_supply_pr}}">kg/cm2
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>FEED TANK-3:</p></td>
-                                        <td style="font-size: 12px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="feed_tank_3" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.feed_tank_3}}">Ton
-                                            </div>
-                                        </td>
-                                        <td>LANCES ON COAL:</p></td>
-                                        <td style="font-size: 12px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="lances_on_coal" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.lances_on_coal}}">nos.
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>FCS WEIGHT:</p></td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="fcs_weight" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.fcs_weight}}">Ton
-                                            </div>
-                                        </td>
-                                        <td>HMT PRODUCTION:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="hmt_production" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.hmt_production}}">Ton/hr
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>RCS-1 WT:</p></td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="rcs_1_weight" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.rcs_1_weight}}">Ton
-                                            </div>
-                                        </td>                            
-                                    <tr>
-                                        <td>RCS-2 WT:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="rcs_2_weight" class="form-control rounded-pill" placeholder="" value="{{ latest_cpp_pci_weights.rcs_2_weight}}">Ton
-                                            </div>
-                                        </td>
-                                        <td>LOW PRESSURE N2:</td>
-                                        <td style="font-size: 13px">
-                                            <div class="d-inline-flex">
-                                                <input type="text" id="low_pressure_n2" class="form-control rounded-pill" placeholder="" value="{{latest_cpp_pci_weights.low_pressure_n2}}">kg/cm2
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-             <!-- Press Table -->
-             <div class="col-md-12">
-                <div class="card">
-                    <div class="card-body">
-                        <table class="table table-borderless table-striped">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 align-middle">
                             <tbody>
                                 <tr>
-                                    <td>FF-SPRAY PRESS:</td>
-                                    <td style="font-size: 13px">
-                                        <div class="d-inline-flex">
-                                            <input type="text" id="ff_spray_press" class="form-control rounded-pill" placeholder="" value="{{ latest_press.ff_spray_press}}">kg/cm2
-                                        </div>
+                                    <td>COLD BLAST PRESSURE</td>
+                                    <td><span id="val-cold_blast_pressure" class="telemetry-value font-monospace">{{ latest_blast_pressure.cold_blast_pressure|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>HOT BLAST PRESSURE</td>
+                                    <td><span id="val-hot_blast_pressure" class="telemetry-value font-monospace">{{ latest_blast_pressure.hot_blast_pressure|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>COLD BLAST FLOW</td>
+                                    <td><span id="val-cold_blast_flow" class="telemetry-value font-monospace">{{ latest_blast_pressure.cold_blast_flow|default:"0.0" }}</span></td>
+                                    <td>Nm³/h</td>
+                                </tr>
+                                <tr>
+                                    <td>HOT BLAST FLOW</td>
+                                    <td><span id="val-hot_blast_flow" class="telemetry-value font-monospace">{{ latest_blast_pressure.hot_blast_flow|default:"0.0" }}</span></td>
+                                    <td>Nm³/h</td>
+                                </tr>
+                                <tr>
+                                    <td>HOT BLAST TEMPERATURE</td>
+                                    <td><span id="val-hot_blast_temperature" class="telemetry-value font-monospace">{{ latest_blast_pressure.hot_blast_temperature|default:"0.0" }}</span></td>
+                                    <td>°C</td>
+                                </tr>
+                                <tr>
+                                    <td>RAFT</td>
+                                    <td><span id="val-raft" class="telemetry-value font-monospace">{{ latest_blast_pressure.raft|default:"0.0" }}</span></td>
+                                    <td>°C</td>
+                                </tr>
+                                <tr>
+                                    <td>NEW CALC.</td>
+                                    <td><span id="val-new_calc" class="telemetry-value font-monospace">{{ latest_blast_pressure.new_calc|default:"0.0" }}</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>TOP PRESSURE</td>
+                                    <td><span id="val-top_pressure" class="telemetry-value font-monospace">{{ latest_blast_pressure.top_pressure|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>D - PRESSURE BURDEN</td>
+                                    <td><span id="val-d_pressure_burden" class="telemetry-value font-monospace">{{ latest_blast_pressure.d_pressure_burden|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>DISCHARGE LEVEL</td>
+                                    <td><span id="val-discharge_level" class="telemetry-value font-monospace">{{ latest_blast_pressure.discharge_level|default:"0.0" }}</span></td>
+                                    <td>m</td>
+                                </tr>
+                                <tr>
+                                    <td>CURRENT BURDEN LEVEL</td>
+                                    <td><span id="val-current_burden_level" class="telemetry-value font-monospace">{{ latest_blast_pressure.current_burden_level|default:"0.0" }}</span></td>
+                                    <td>m</td>
+                                </tr>
+                                <tr>
+                                    <td>MOISTURE IN HOT BLAST</td>
+                                    <td><span id="val-moisture_in_hot_blast" class="telemetry-value font-monospace">{{ latest_blast_pressure.moisture_in_hot_blast|default:"0.0" }}</span></td>
+                                    <td>Gr/Nm³</td>
+                                </tr>
+                                <tr>
+                                    <td>COAL INJECTION RATE (TON)</td>
+                                    <td><span id="val-coal_injection_rate_ton" class="telemetry-value font-monospace">{{ latest_blast_pressure.coal_injection_rate_ton|default:"0.0" }}</span></td>
+                                    <td>Ton/hr</td>
+                                </tr>
+                                <tr>
+                                    <td>COAL INJECTION RATE (THM)</td>
+                                    <td><span id="val-coal_injection_rate" class="telemetry-value font-monospace">{{ latest_blast_pressure.coal_injection_rate|default:"0.0" }}</span></td>
+                                    <td>Kg/THM</td>
+                                </tr>
+                                <tr>
+                                    <td>SP</td>
+                                    <td><span id="val-sp" class="telemetry-value font-monospace">{{ latest_blast_pressure.sp|default:"0.0" }}</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>OXYGEN INJECTION</td>
+                                    <td><span id="val-oxygen_injection" class="telemetry-value font-monospace">{{ latest_blast_pressure.oxygen_injection|default:"0.0" }}</span></td>
+                                    <td>Nm³/hr</td>
+                                </tr>
+                                <tr>
+                                    <td>TOP DP</td>
+                                    <td><span id="val-top_dp" class="telemetry-value font-monospace">{{ latest_blast_pressure.top_dp|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>MID DP</td>
+                                    <td><span id="val-mid_dp" class="telemetry-value font-monospace">{{ latest_blast_pressure.mid_dp|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>BOTTOM DP</td>
+                                    <td><span id="val-bottom_dp" class="telemetry-value font-monospace">{{ latest_blast_pressure.bottom_dp|default:"0.0" }}</span></td>
+                                    <td>Kg/Cm²</td>
+                                </tr>
+                                <tr>
+                                    <td>BOTTOM (K) / MID (K)</td>
+                                    <td>
+                                        <span id="val-bottom_k" class="telemetry-value font-monospace">{{ latest_blast_pressure.bottom_k|default:"0.0" }}</span> /
+                                        <span id="val-mid_k" class="telemetry-value font-monospace">{{ latest_blast_pressure.mid_k|default:"0.0" }}</span>
                                     </td>
-                                    <td>FF-HYD. PRESS:</td>
-                                    <td style="font-size: 13px">
-                                        <div class="d-inline-flex">
-                                            <input type="text" id="ff_hyd_press" class="form-control rounded-pill" placeholder="" value="{{latest_press.ff_hyd_press}}">kg/cm2
-                                        </div>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>PERMEABILITY (K-SUM)</td>
+                                    <td><span id="val-permeability_k_sum" class="telemetry-value font-monospace">{{ latest_blast_pressure.permeability_k_sum|default:"0.0" }}</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td>CHARGE PER SHIFT (A / B / C)</td>
+                                    <td>
+                                        <span id="val-charge_shift_a" class="telemetry-value font-monospace">{{ latest_blast_pressure.charge_shift_a|default:"0" }}</span> /
+                                        <span id="val-charge_shift_b" class="telemetry-value font-monospace">{{ latest_blast_pressure.charge_shift_b|default:"0" }}</span> /
+                                        <span id="val-charge_shift_c" class="telemetry-value font-monospace">{{ latest_blast_pressure.charge_shift_c|default:"0" }}</span>
                                     </td>
-                                </tr>            
+                                    <td>Charges</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Right Panel -->
+        <div class="col-lg-7">
+            <!-- Blast Flow temperatures -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="card-title mb-0">Blast Flow & Metal Temperatures</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 align-middle">
+                            <thead>
+                                <tr class="table-dark">
+                                    <th>Metric</th>
+                                    <th>Channel 1 / A</th>
+                                    <th>Channel 2 / B</th>
+                                    <th>Channel 3 / C</th>
+                                    <th>Channel 4 / D</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>HOT METAL TEMP. (°C)</td>
+                                    <td><span id="val-hot_metal_temp_th1" class="telemetry-value font-monospace">{{ latest_blast_flow.hot_metal_temp_th1|default:"0.0" }}</span></td>
+                                    <td><span id="val-hot_metal_temp_th2" class="telemetry-value font-monospace">{{ latest_blast_flow.hot_metal_temp_th2|default:"0.0" }}</span></td>
+                                    <td><span id="val-hot_metal_temp_th3" class="telemetry-value font-monospace">{{ latest_blast_flow.hot_metal_temp_th3|default:"0.0" }}</span></td>
+                                    <td><span id="val-hot_metal_temp_th4" class="telemetry-value font-monospace">{{ latest_blast_flow.hot_metal_temp_th4|default:"0.0" }}</span></td>
+                                </tr>
+                                <tr>
+                                    <td>UPTAKE TEMP. (°C)</td>
+                                    <td><span id="val-uptake_temp_a" class="telemetry-value font-monospace">{{ latest_blast_flow.uptake_temp_a|default:"0.0" }}</span></td>
+                                    <td><span id="val-uptake_temp_b" class="telemetry-value font-monospace">{{ latest_blast_flow.uptake_temp_b|default:"0.0" }}</span></td>
+                                    <td><span id="val-uptake_temp_c" class="telemetry-value font-monospace">{{ latest_blast_flow.uptake_temp_c|default:"0.0" }}</span></td>
+                                    <td><span id="val-uptake_temp_d" class="telemetry-value font-monospace">{{ latest_blast_flow.uptake_temp_d|default:"0.0" }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature cooling parameter table -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="card-title mb-0">System Cooling Parameter Matrix</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 align-middle">
+                            <thead>
+                                <tr class="table-secondary">
+                                    <th>SYSTEM</th>
+                                    <th>TOTAL FLOW (m³/h)</th>
+                                    <th>PRESSURE 1 (Kg/cm²)</th>
+                                    <th>PRESSURE 2 (Kg/cm²)</th>
+                                    <th>TANK LEVEL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>TUYERE COOLING</td>
+                                    <td><span id="val-tuyere_cooling_total_flow" class="telemetry-value font-monospace">{{ latest_temperature.tuyere_cooling_total_flow|default:"0.0" }}</span></td>
+                                    <td><span id="val-tuyere_cooling_pressure_1" class="telemetry-value font-monospace">{{ latest_temperature.tuyere_cooling_pressure_1|default:"0.0" }}</span></td>
+                                    <td><span id="val-tuyere_cooling_pressure_2" class="telemetry-value font-monospace">{{ latest_temperature.tuyere_cooling_pressure_2|default:"0.0" }}</span></td>
+                                    <td><span id="val-tuyere_cooling_tank_level" class="telemetry-value font-monospace">{{ latest_temperature.tuyere_cooling_tank_level|default:"0.0" }}</span> %</td>
+                                </tr>
+                                <tr>
+                                    <td>STACK COOLING</td>
+                                    <td><span id="val-stack_cooling_total_flow" class="telemetry-value font-monospace">{{ latest_temperature.stack_cooling_total_flow|default:"0.0" }}</span></td>
+                                    <td colspan="2"><span id="val-stack_cooling_pressure" class="telemetry-value font-monospace">{{ latest_temperature.stack_cooling_pressure|default:"0.0" }}</span></td>
+                                    <td><span id="val-stack_cooling_tank_level" class="telemetry-value font-monospace">{{ latest_temperature.stack_cooling_tank_level|default:"0.0" }}</span> %</td>
+                                </tr>
+                                <tr>
+                                    <td>HEARTH & BOTTOM</td>
+                                    <td><span id="val-hearth_bottom_total_flow" class="telemetry-value font-monospace">{{ latest_temperature.hearth_bottom_total_flow|default:"0.0" }}</span></td>
+                                    <td colspan="2"><span id="val-hearth_bottom_pressure" class="telemetry-value font-monospace">{{ latest_temperature.hearth_bottom_pressure|default:"0.0" }}</span></td>
+                                    <td><span id="val-hearth_bottom_tank_level" class="telemetry-value font-monospace">{{ latest_temperature.hearth_bottom_tank_level|default:"0.0" }}</span> %</td>
+                                </tr>
+                                <tr>
+                                    <td>SECONDARY COOLING</td>
+                                    <td><span id="val-secondary_cooling_total_flow" class="telemetry-value font-monospace">{{ latest_temperature.secondary_cooling_total_flow|default:"0.0" }}</span></td>
+                                    <td colspan="2"><span id="val-secondary_cooling_pressure" class="telemetry-value font-monospace">{{ latest_temperature.secondary_cooling_pressure|default:"0.0" }}</span></td>
+                                    <td><span id="val-secondary_cooling_tank_level" class="telemetry-value font-monospace">{{ latest_temperature.secondary_cooling_tank_level|default:"0.0" }}</span> %</td>
+                                </tr>
+                                <tr>
+                                    <td>BLT COOLING</td>
+                                    <td><span id="val-blt_cooling_flow_total_flow" class="telemetry-value font-monospace">{{ latest_temperature.blt_cooling_flow_total_flow|default:"0.0" }}</span></td>
+                                    <td colspan="2">-</td>
+                                    <td><span id="val-blt_cooling_tank_level" class="telemetry-value font-monospace">{{ latest_temperature.blt_cooling_tank_level|default:"0.0" }}</span> mm</td>
+                                </tr>
+                                <tr class="table-info">
+                                    <th>HEAT LOAD (GJ/h)</th>
+                                    <th>STACK: <span id="val-heat_load_total_flow" class="telemetry-value font-monospace">{{ latest_temperature.heat_load_total_flow|default:"0.0" }}</span></th>
+                                    <th colspan="2">TUYERE: <span id="val-heat_load_pressure" class="telemetry-value font-monospace">{{ latest_temperature.heat_load_pressure|default:"0.0" }}</span></th>
+                                    <th>HEARTH: <span id="val-heat_load_tank_level" class="telemetry-value font-monospace">{{ latest_temperature.heat_load_tank_level|default:"0.0" }}</span></th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPP/PCI weights and mechanical presses -->
+            <div class="row">
+                <div class="col-md-7 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-dark text-white py-3">
+                            <h5 class="card-title mb-0">CPP / PCI Feed Weights</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover mb-0 align-middle">
+                                    <tbody>
+                                        <tr>
+                                            <td>FEED TANK-1</td>
+                                            <td><span id="val-feed_tank_1" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.feed_tank_1|default:"0.0" }}</span> Ton</td>
+                                        </tr>
+                                        <tr>
+                                            <td>FEED TANK-2</td>
+                                            <td><span id="val-feed_tank_2" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.feed_tank_2|default:"0.0" }}</span> Ton</td>
+                                        </tr>
+                                        <tr>
+                                            <td>FEED TANK-3</td>
+                                            <td><span id="val-feed_tank_3" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.feed_tank_3|default:"0.0" }}</span> Ton</td>
+                                        </tr>
+                                        <tr>
+                                            <td>FCS WEIGHT</td>
+                                            <td><span id="val-fcs_weight" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.fcs_weight|default:"0.0" }}</span> Ton</td>
+                                        </tr>
+                                        <tr>
+                                            <td>RCS-1 WEIGHT</td>
+                                            <td><span id="val-rcs_1_weight" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.rcs_1_weight|default:"0.0" }}</span> Ton</td>
+                                        </tr>
+                                        <tr>
+                                            <td>RCS-2 WEIGHT</td>
+                                            <td><span id="val-rcs_2_weight" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.rcs_2_weight|default:"0.0" }}</span> Ton</td>
+                                        </tr>
+                                        <tr>
+                                            <td>PCI N2 SUPPLY PR</td>
+                                            <td><span id="val-pci_n2_supply_pr" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.pci_n2_supply_pr|default:"0.0" }}</span> Kg/cm²</td>
+                                        </tr>
+                                        <tr>
+                                            <td>INST. SUPPLY PR</td>
+                                            <td><span id="val-inst_supply_pr" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.inst_supply_pr|default:"0.0" }}</span> Kg/cm²</td>
+                                        </tr>
+                                        <tr>
+                                            <td>LANCES ON COAL</td>
+                                            <td><span id="val-lances_on_coal" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.lances_on_coal|default:"0" }}</span> Nos.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>HMT PRODUCTION</td>
+                                            <td><span id="val-hmt_production" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.hmt_production|default:"0.0" }}</span> Ton/hr</td>
+                                        </tr>
+                                        <tr>
+                                            <td>LOW PRESSURE N2</td>
+                                            <td><span id="val-low_pressure_n2" class="telemetry-value font-monospace">{{ latest_cpp_pci_weights.low_pressure_n2|default:"0.0" }}</span> Kg/cm²</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-dark text-white py-3">
+                            <h5 class="card-title mb-0">Mechanical Pressures</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover mb-0 align-middle">
+                                    <tbody>
+                                        <tr>
+                                            <td>FF-SPRAY PRESS.</td>
+                                            <td><span id="val-ff_spray_press" class="telemetry-value font-monospace">{{ latest_press.ff_spray_press|default:"0.0" }}</span> Kg/cm²</td>
+                                        </tr>
+                                        <tr>
+                                            <td>FF-HYD. PRESS.</td>
+                                            <td><span id="val-ff_hyd_press" class="telemetry-value font-monospace">{{ latest_press.ff_hyd_press|default:"0.0" }}</span> Kg/cm²</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="p-3 text-center text-muted" style="font-size: 0.85rem;">
+                                Sensors active: <strong>2/2</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
 </div>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Live AJAX Polling System
+    function pollTelemetryData() {
+        $.ajax({
+            url: '/api/v1/latest-telemetry/',
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                // Update Blast Pressure values
+                if (data.latest_blast_pressure) {
+                    var p = data.latest_blast_pressure;
+                    $('#val-cold_blast_pressure').text(p.cold_blast_pressure ?? '0.0');
+                    $('#val-hot_blast_pressure').text(p.hot_blast_pressure ?? '0.0');
+                    $('#val-cold_blast_flow').text(p.cold_blast_flow ?? '0.0');
+                    $('#val-hot_blast_flow').text(p.hot_blast_flow ?? '0.0');
+                    $('#val-hot_blast_temperature').text(p.hot_blast_temperature ?? '0.0');
+                    $('#val-raft').text(p.raft ?? '0.0');
+                    $('#val-new_calc').text(p.new_calc ?? '0.0');
+                    $('#val-top_pressure').text(p.top_pressure ?? '0.0');
+                    $('#val-d_pressure_burden').text(p.d_pressure_burden ?? '0.0');
+                    $('#val-discharge_level').text(p.discharge_level ?? '0.0');
+                    $('#val-current_burden_level').text(p.current_burden_level ?? '0.0');
+                    $('#val-moisture_in_hot_blast').text(p.moisture_in_hot_blast ?? '0.0');
+                    $('#val-coal_injection_rate_ton').text(p.coal_injection_rate_ton ?? '0.0');
+                    $('#val-coal_injection_rate').text(p.coal_injection_rate ?? '0.0');
+                    $('#val-sp').text(p.sp ?? '0.0');
+                    $('#val-oxygen_injection').text(p.oxygen_injection ?? '0.0');
+                    $('#val-top_dp').text(p.top_dp ?? '0.0');
+                    $('#val-mid_dp').text(p.mid_dp ?? '0.0');
+                    $('#val-bottom_dp').text(p.bottom_dp ?? '0.0');
+                    $('#val-bottom_k').text(p.bottom_k ?? '0.0');
+                    $('#val-mid_k').text(p.mid_k ?? '0.0');
+                    $('#val-permeability_k_sum').text(p.permeability_k_sum ?? '0.0');
+                    $('#val-charge_shift_a').text(p.charge_shift_a ?? '0');
+                    $('#val-charge_shift_b').text(p.charge_shift_b ?? '0');
+                    $('#val-charge_shift_c').text(p.charge_shift_c ?? '0');
+                }
 
+                // Update Blast Flow values
+                if (data.latest_blast_flow) {
+                    var f = data.latest_blast_flow;
+                    $('#val-hot_metal_temp_th1').text(f.hot_metal_temp_th1 ?? '0.0');
+                    $('#val-hot_metal_temp_th2').text(f.hot_metal_temp_th2 ?? '0.0');
+                    $('#val-hot_metal_temp_th3').text(f.hot_metal_temp_th3 ?? '0.0');
+                    $('#val-hot_metal_temp_th4').text(f.hot_metal_temp_th4 ?? '0.0');
+                    $('#val-uptake_temp_a').text(f.uptake_temp_a ?? '0.0');
+                    $('#val-uptake_temp_b').text(f.uptake_temp_b ?? '0.0');
+                    $('#val-uptake_temp_c').text(f.uptake_temp_c ?? '0.0');
+                    $('#val-uptake_temp_d').text(f.uptake_temp_d ?? '0.0');
+                }
 
+                // Update Temperature cooling values
+                if (data.latest_temperature) {
+                    var t = data.latest_temperature;
+                    $('#val-tuyere_cooling_total_flow').text(t.tuyere_cooling_total_flow ?? '0.0');
+                    $('#val-tuyere_cooling_pressure_1').text(t.tuyere_cooling_pressure_1 ?? '0.0');
+                    $('#val-tuyere_cooling_pressure_2').text(t.tuyere_cooling_pressure_2 ?? '0.0');
+                    $('#val-tuyere_cooling_tank_level').text(t.tuyere_cooling_tank_level ?? '0.0');
+                    $('#val-stack_cooling_total_flow').text(t.stack_cooling_total_flow ?? '0.0');
+                    $('#val-stack_cooling_pressure').text(t.stack_cooling_pressure ?? '0.0');
+                    $('#val-stack_cooling_tank_level').text(t.stack_cooling_tank_level ?? '0.0');
+                    $('#val-hearth_bottom_total_flow').text(t.hearth_bottom_total_flow ?? '0.0');
+                    $('#val-hearth_bottom_pressure').text(t.hearth_bottom_pressure ?? '0.0');
+                    $('#val-hearth_bottom_tank_level').text(t.hearth_bottom_tank_level ?? '0.0');
+                    $('#val-secondary_cooling_total_flow').text(t.secondary_cooling_total_flow ?? '0.0');
+                    $('#val-secondary_cooling_pressure').text(t.secondary_cooling_pressure ?? '0.0');
+                    $('#val-secondary_cooling_tank_level').text(t.secondary_cooling_tank_level ?? '0.0');
+                    $('#val-blt_cooling_flow_total_flow').text(t.blt_cooling_flow_total_flow ?? '0.0');
+                    $('#val-blt_cooling_tank_level').text(t.blt_cooling_tank_level ?? '0.0');
+                    $('#val-heat_load_total_flow').text(t.heat_load_total_flow ?? '0.0');
+                    $('#val-heat_load_pressure').text(t.heat_load_pressure ?? '0.0');
+                    $('#val-heat_load_tank_level').text(t.heat_load_tank_level ?? '0.0');
+                }
 
+                // Update Weights values
+                if (data.latest_cpp_pci_weights) {
+                    var w = data.latest_cpp_pci_weights;
+                    $('#val-feed_tank_1').text(w.feed_tank_1 ?? '0.0');
+                    $('#val-feed_tank_2').text(w.feed_tank_2 ?? '0.0');
+                    $('#val-feed_tank_3').text(w.feed_tank_3 ?? '0.0');
+                    $('#val-fcs_weight').text(w.fcs_weight ?? '0.0');
+                    $('#val-rcs_1_weight').text(w.rcs_1_weight ?? '0.0');
+                    $('#val-rcs_2_weight').text(w.rcs_2_weight ?? '0.0');
+                    $('#val-pci_n2_supply_pr').text(w.pci_n2_supply_pr ?? '0.0');
+                    $('#val-inst_supply_pr').text(w.inst_supply_pr ?? '0.0');
+                    $('#val-lances_on_coal').text(w.lances_on_coal ?? '0');
+                    $('#val-hmt_production').text(w.hmt_production ?? '0.0');
+                    $('#val-low_pressure_n2').text(w.low_pressure_n2 ?? '0.0');
+                }
+
+                // Update Pressures values
+                if (data.latest_press) {
+                    var pr = data.latest_press;
+                    $('#val-ff_spray_press').text(pr.ff_spray_press ?? '0.0');
+                    $('#val-ff_hyd_press').text(pr.ff_hyd_press ?? '0.0');
+                }
+
+                $('#connection-status').text('● SYSTEM ONLINE').removeClass('bg-danger').addClass('bg-success');
+                $('#last-updated').text('Last Updated: ' + new Date().toLocaleTimeString());
+            },
+            error: function() {
+                $('#connection-status').text('● DISCONNECTED').removeClass('bg-success').addClass('bg-danger');
+            }
+        });
+    }
+
+    // Trigger polling every 3 seconds
+    $(document).ready(function() {
+        pollTelemetryData();
+        setInterval(pollTelemetryData, 3000);
+    });
+</script>
 {% endblock %}

@@ -1,0 +1,251 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}{{ division.name }} Operations - SmartPlant Monitor{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">{{ division.name }} Dashboard</h1>
+            <p class="text-muted mb-0">{{ division.description }} | Live telemetric monitoring</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-success p-2" id="live-indicator">● SYSTEM ONLINE</span>
+            <span class="text-muted" id="timestamp-indicator">Last Updated: Just now</span>
+        </div>
+    </div>
+
+    <!-- Active Alarms Banner (if any) -->
+    <div class="row mb-4" id="alarm-banner-row" style="display: {% if active_alarms %}block{% else %}none{% endif %};">
+        <div class="col-12">
+            <div class="alert alert-danger shadow-sm border-0 d-flex justify-content-between align-items-center" role="alert">
+                <div>
+                    <strong>🚨 Active Alarm Alert:</strong> Out-of-bounds telemetry detected on this division's sensors.
+                </div>
+                <a href="{% url 'alerts_view' %}" class="btn btn-danger btn-sm text-uppercase fw-semibold">View Alarms Log</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Chart and Key Indicators Grid -->
+    <div class="row">
+        <!-- Live Parameter Chart -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header py-3 bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Live Parameter Streams (Last 24 Hours)</h5>
+                    <span class="badge bg-indigo-500">Live Trend</span>
+                </div>
+                <div class="card-body">
+                    {% if not chart_data_sets %}
+                    <div class="text-center text-muted py-5">
+                        <span style="font-size: 3rem;">📊</span>
+                        <p class="mt-2 mb-0">Waiting for simulator telemetry ticks...</p>
+                    </div>
+                    {% else %}
+                    <div style="height: 350px; width: 100%;">
+                        <canvas id="divisionChart"></canvas>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Division Status Details -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header py-3 bg-dark text-white">
+                    <h5 class="card-title mb-0">Operational Status Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+                        <div>
+                            <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Division Integrity</span>
+                            <h3 class="fw-bold mb-0 text-success" id="division-integrity">{% if active_alarms %}Warning{% else %}100%{% endif %}</h3>
+                        </div>
+                        <div style="font-size: 2.5rem;">⚙️</div>
+                    </div>
+
+                    <div class="list-group list-group-flush text-sm">
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0 border-bottom bg-transparent" style="color: var(--text-primary); border-color: var(--border-color) !important;">
+                            <span>Total Registered Sensors</span>
+                            <span class="fw-semibold">{{ sensors|length }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0 border-bottom bg-transparent" style="color: var(--text-primary); border-color: var(--border-color) !important;">
+                            <span>Active Alarms</span>
+                            <span class="badge bg-danger" id="active-alarms-badge">{{ active_alarms|length }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0 border-bottom bg-transparent" style="color: var(--text-primary); border-color: var(--border-color) !important;">
+                            <span>Plant Area Location</span>
+                            <span class="fw-semibold text-secondary">{{ division.name }} Hub</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0 bg-transparent" style="color: var(--text-primary);">
+                            <span>Last Simulator Tick</span>
+                            <span class="fw-semibold text-secondary" id="sim-tick-lbl">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sensor Streams Table Grid -->
+    <h4 class="h5 mb-3 text-gray-800 fw-bold">Live Sensor Feeds</h4>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Sensor ID</th>
+                            <th>Sensor Name</th>
+                            <th>Current Value</th>
+                            <th>Unit</th>
+                            <th>Status</th>
+                            <th>Operational Limit Thresholds</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in sensors %}
+                        <tr id="row-{{ item.sensor.sensor_id }}">
+                            <td class="font-semibold text-xs">{{ item.sensor.sensor_id }}</td>
+                            <td>{{ item.sensor.name }}</td>
+                            <td>
+                                <span id="val-{{ item.sensor.sensor_id }}" class="telemetry-value font-monospace">
+                                    {{ item.value|floatformat:2 }}
+                                </span>
+                            </td>
+                            <td><span class="badge bg-indigo-500">{{ item.sensor.unit }}</span></td>
+                            <td>
+                                <span class="badge bg-success" id="status-{{ item.sensor.sensor_id }}">Active</span>
+                            </td>
+                            <td>
+                                <span class="text-xs text-muted" id="limit-{{ item.sensor.sensor_id }}">
+                                    {% for thresh in item.sensor.thresholds.all %}
+                                        {{ thresh.min_value|floatformat:1 }} - {{ thresh.max_value|floatformat:1 }} ({{ thresh.severity }})<br>
+                                    {% empty %}
+                                        None Configured
+                                    {% endfor %}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'trends' %}?sensor_id={{ item.sensor.sensor_id }}" class="btn btn-outline-primary btn-xs">Trends</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // 1. Chart.js Setup
+    {% if chart_data_sets %}
+    const labels = {{ chart_labels|safe }};
+    const datasetsRaw = {{ chart_data_sets|safe }};
+    
+    // Format colors
+    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+    const datasets = datasetsRaw.map((ds, idx) => ({
+        label: ds.label,
+        data: ds.data,
+        borderColor: colors[idx % colors.length],
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        tension: 0.3,
+        pointRadius: 1
+    }));
+
+    const ctx = document.getElementById('divisionChart').getContext('2d');
+    const divisionChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: labels, datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', maxTicksLimit: 12 }
+                },
+                y: {
+                    grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                    ticks: { color: '#94a3b8' }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: '#94a3b8' } }
+            }
+        }
+    });
+    {% endif %}
+
+    // 2. Real-time AJAX updates
+    const divisionCode = "{{ division.code|lower }}";
+    function updateTelemetry() {
+        $.ajax({
+            url: '/api/v1/latest-telemetry/',
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                const nowStr = new Date().toLocaleTimeString();
+                $('#timestamp-indicator').text('Last Updated: ' + nowStr);
+                $('#live-indicator').text('● SYSTEM ONLINE').removeClass('bg-danger').addClass('bg-success');
+                
+                const divData = data[divisionCode];
+                if (divData) {
+                    let activeAlarmsCount = 0;
+                    for (const [sensorId, value] of Object.entries(divData)) {
+                        // Update text value
+                        $(`#val-${sensorId}`).text(value.toFixed(2));
+                        
+                        // Check if this exceeds limit
+                        // (Simplified frontend check: parse threshold text or fetch alarms)
+                    }
+
+                    // Query active alarms count for this division to update badges
+                    $.ajax({
+                        url: '/api/v1/alerts/',
+                        type: 'GET',
+                        success: function(alertsData) {
+                            // Filter alarms belonging to this division (starts with divisionCode)
+                            const active = alertsData.filter(a => a.status === 'active' && a.sensor_id.toLowerCase().startsWith(divisionCode));
+                            $('#active-alarms-badge').text(active.length);
+                            if (active.length > 0) {
+                                $('#division-integrity').text('Warning').removeClass('text-success').addClass('text-danger');
+                                $('#alarm-banner-row').show();
+                                active.forEach(a => {
+                                    $(`#status-${a.sensor_id}`).text('Alarm').removeClass('bg-success').addClass('bg-danger');
+                                    $(`#row-${a.sensor_id}`).addClass('table-danger');
+                                });
+                            } else {
+                                $('#division-integrity').text('100%').removeClass('text-danger').addClass('text-success');
+                                $('#alarm-banner-row').hide();
+                                $(`tr[id^="row-"]`).removeClass('table-danger');
+                                $(`span[id^="status-"]`).text('Active').removeClass('bg-danger').addClass('bg-success');
+                            }
+                        }
+                    });
+                }
+            },
+            error: function() {
+                $('#live-indicator').text('● DISCONNECTED').removeClass('bg-success').addClass('bg-danger');
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        updateTelemetry();
+        setInterval(updateTelemetry, 5000);
+    });
+</script>
+{% endblock %}

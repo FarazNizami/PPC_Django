@@ -1,0 +1,117 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Reports Center - SmartPlant Monitor{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Operational Reports Center</h1>
+            <p class="text-muted mb-0">Configure parameters and compile downloadable CSV report logs for auditing</p>
+        </div>
+        <div>
+            <span class="badge bg-indigo-500 p-2">Export Data Engine</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Report Configuration and Download -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="card-title mb-0">Export Telemetry & Logs</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'reports_view' %}">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="report_type" class="form-label font-semibold text-sm">Select Report Category</label>
+                            <select class="form-select" id="report_type" name="report_type" required>
+                                <option value="alarms" selected>Alarms Log Report (Triggered events, severity, active state)</option>
+                                <option value="sensor_performance">Sensor Performance Audit (Tag inventories, active status, telemetry logs volume)</option>
+                                <option value="daily">Daily Plant Telemetry Report (24 Hours telemetry stream logs)</option>
+                                <option value="weekly">Weekly Plant Telemetry Report (7 Days telemetry stream logs)</option>
+                                <option value="monthly">Monthly Plant Telemetry Report (30 Days telemetry stream logs)</option>
+                            </select>
+                            <div class="form-text mt-2 text-xs text-muted">
+                                CSV reports are compiled instantly from current database values and downloaded directly to your local device.
+                            </div>
+                        </div>
+
+                        <div class="p-3 mb-4 rounded" style="background-color: var(--table-header-bg); border: 1px solid var(--border-color);">
+                            <h6 class="fw-bold mb-2 text-xs text-uppercase text-indigo-500">Report Details</h6>
+                            <p class="mb-0 text-xs text-muted" id="report-description">
+                                Downloads all compiled alarms including Sensor Tag, Alarm Value, Limits Exceeded, Triggered At, and Acknowledged/Resolved Timestamps.
+                            </p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-2.5 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                            <span>📥</span> Export Report to CSV
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation & Guide -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="card-title mb-0">Reporting System Specifications</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="font-semibold text-sm mb-3">Structured Exports</h6>
+                    <p class="text-xs text-muted mb-4">
+                        SmartPlant Monitor generates standards-compliant CSV data streams. These files can be loaded directly into data engineering toolsets, analytical frameworks (like Pandas/R), or business suites (Microsoft Excel, BI tools).
+                    </p>
+
+                    <div class="list-group list-group-flush text-xs">
+                        <div class="list-group-item d-flex align-items-start gap-3 px-0 py-3 bg-transparent border-bottom" style="color: var(--text-primary); border-color: var(--border-color) !important;">
+                            <span class="fs-4">🚨</span>
+                            <div>
+                                <h6 class="fw-bold mb-1" style="font-size: 0.85rem;">Alarms Export Format</h6>
+                                <span class="text-muted">Includes fields: Alarm ID, Sensor Tag, Sensor Name, Value, Severity, Status, Triggered At, and Resolved At.</span>
+                            </div>
+                        </div>
+                        <div class="list-group-item d-flex align-items-start gap-3 px-0 py-3 bg-transparent border-bottom" style="color: var(--text-primary); border-color: var(--border-color) !important;">
+                            <span class="fs-4">📡</span>
+                            <div>
+                                <h6 class="fw-bold mb-1" style="font-size: 0.85rem;">Sensor Performance Export Format</h6>
+                                <span class="text-muted">Includes fields: Sensor Tag, Sensor Name, Division, Status, Total Readings Logged, and Active Alarms Count.</span>
+                            </div>
+                        </div>
+                        <div class="list-group-item d-flex align-items-start gap-3 px-0 py-3 bg-transparent" style="color: var(--text-primary);">
+                            <span class="fs-4">📊</span>
+                            <div>
+                                <h6 class="fw-bold mb-1" style="font-size: 0.85rem;">Telemetry Stream Export Format</h6>
+                                <span class="text-muted">Includes fields: Reading ID, Sensor Tag, Sensor Name, Value, Unit of Measure, and Time Recorded.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const descMap = {
+            'alarms': 'Downloads all compiled alarms including Sensor Tag, Alarm Value, Limits Exceeded, Triggered At, and Acknowledged/Resolved Timestamps.',
+            'sensor_performance': 'Provides a diagnostic summary of all registered sensors, current health status, cumulative logged data readings, and active unresolved alarm counters.',
+            'daily': 'Exports a detailed 24-hour log of all sensor readings recorded, structured for time-series analysis and telemetry integrity validation (up to 10,000 recent rows).',
+            'weekly': 'Exports a detailed 7-day log of all sensor readings recorded, structured for time-series analysis and telemetry integrity validation (up to 10,000 recent rows).',
+            'monthly': 'Exports a detailed 30-day log of all sensor readings recorded, structured for time-series analysis and telemetry integrity validation (up to 10,000 recent rows).'
+        };
+
+        $('#report_type').change(function() {
+            const val = $(this).val();
+            $('#report-description').text(descMap[val]);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Executive Board - SmartPlant Monitor{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Executive Operations Board</h1>
+            <p class="text-muted mb-0">High-level plant productivity, efficiency KPIs, and resource metrics</p>
+        </div>
+        <div>
+            <span class="badge bg-indigo-500 p-2">Monthly Executive Audit</span>
+        </div>
+    </div>
+
+    <!-- Executive KPI Row -->
+    <div class="row mb-4">
+        <!-- Plant Efficiency Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card p-3 shadow-sm border-0 border-start border-success border-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Overall Plant Efficiency</span>
+                        <h3 class="fw-bold mb-0 text-success">{{ plant_efficiency }}%</h3>
+                    </div>
+                    <div style="font-size: 2.2rem;">📈</div>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ plant_efficiency }}%;"></div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Target: 95.0%</span>
+            </div>
+        </div>
+
+        <!-- Production Output Rate Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card p-3 shadow-sm border-0 border-start border-primary border-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Production output rate</span>
+                        <h3 class="fw-bold mb-0 text-primary">{{ production_kpi|floatformat:1 }} tph</h3>
+                    </div>
+                    <div style="font-size: 2.2rem;">🏗️</div>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 82%;"></div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Target Capacity: 150 tph</span>
+            </div>
+        </div>
+
+        <!-- Energy Loading Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card p-3 shadow-sm border-0 border-start border-warning border-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Power Consumption load</span>
+                        <h3 class="fw-bold mb-0 text-warning">{{ energy_kpi|floatformat:1 }} MW</h3>
+                    </div>
+                    <div style="font-size: 2.2rem;">⚡</div>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: 74%;"></div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Active load consumption limit: 350 MW</span>
+            </div>
+        </div>
+
+        <!-- Critical Incidents Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card p-3 shadow-sm border-0 border-start border-danger border-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Active Critical Alarms</span>
+                        <h3 class="fw-bold mb-0 {% if critical_incidents > 0 %}text-danger{% else %}text-muted{% endif %}">
+                            {{ critical_incidents }}
+                        </h3>
+                    </div>
+                    <div style="font-size: 2.2rem;">🚨</div>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-danger" role="progressbar" style="width: {% if critical_incidents > 0 %}100{% else %}0{% endif %}%;"></div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Requires immediate action</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Long-term Productivity Trend Chart -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Production Output vs. Energy Consumed Trends (Past Year)</h5>
+                    <span class="badge bg-indigo-500">Audit History</span>
+                </div>
+                <div class="card-body">
+                    <div style="height: 350px; width: 100%;">
+                        <canvas id="monthlyTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divisions Breakdown Table -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="card-title mb-0">Division Capacity Utilization</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 text-sm">
+                            <thead>
+                                <tr class="table-secondary">
+                                    <th>Division</th>
+                                    <th>Load Factor</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Blast Furnace</strong></td>
+                                    <td>94.5%</td>
+                                    <td><span class="badge bg-success">Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Melting Shop</strong></td>
+                                    <td>89.2%</td>
+                                    <td><span class="badge bg-success">Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Caster</strong></td>
+                                    <td>91.0%</td>
+                                    <td><span class="badge bg-success">Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mills</strong></td>
+                                    <td>86.7%</td>
+                                    <td><span class="badge bg-success">Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Blowing Station</strong></td>
+                                    <td>95.1%</td>
+                                    <td><span class="badge bg-warning text-dark">High Load</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Sinter Plant</strong></td>
+                                    <td>82.4%</td>
+                                    <td><span class="badge bg-success">Optimal</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Coke Oven</strong></td>
+                                    <td>88.9%</td>
+                                    <td><span class="badge bg-success">Optimal</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    $(document).ready(function() {
+        const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        const prodData = [110, 115, 112, 120, 125, 122, 118, 121, 124, 128, 122, 125];
+        const energyData = [220, 228, 222, 235, 245, 241, 230, 238, 242, 252, 240, 245];
+
+        const ctx = document.getElementById('monthlyTrendChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [
+                    {
+                        label: 'Integrated Production Output (tph)',
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                        borderWidth: 2.5,
+                        data: prodData,
+                        tension: 0.25,
+                        fill: true,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Power Consumed Load (MW)',
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                        borderWidth: 2.5,
+                        data: energyData,
+                        tension: 0.25,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    y: {
+                        position: 'left',
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Production Output (tph)', color: '#94a3b8' }
+                    },
+                    y1: {
+                        position: 'right',
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: '#94a3b8' },
+                        title: { display: true, text: 'Power Consumed Load (MW)', color: '#94a3b8' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#94a3b8' } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

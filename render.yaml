@@ -1,0 +1,64 @@
+services:
+  # Web service running the main SmartPlant Monitor web server
+  - type: web
+    name: smartplant-web
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn django_project.wsgi:application
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+
+  # Background worker running the live IIoT simulator
+  - type: worker
+    name: smartplant-simulator
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py run_simulator
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: smartplant-web
+          envVarKey: SECRET_KEY
+      - key: DB_NAME
+        fromService:
+          type: web
+          name: smartplant-web
+          envVarKey: DB_NAME
+      - key: DB_USER
+        fromService:
+          type: web
+          name: smartplant-web
+          envVarKey: DB_USER
+      - key: DB_PASSWORD
+        fromService:
+          type: web
+          name: smartplant-web
+          envVarKey: DB_PASSWORD
+      - key: DB_HOST
+        fromService:
+          type: web
+          name: smartplant-web
+          envVarKey: DB_HOST
+      - key: DB_PORT
+        fromService:
+          type: web
+          name: smartplant-web
+          envVarKey: DB_PORT

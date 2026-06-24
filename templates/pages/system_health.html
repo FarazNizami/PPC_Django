@@ -1,0 +1,169 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}System Health - SmartPlant Monitor{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">System Diagnostics & Health</h1>
+            <p class="text-muted mb-0">Real-time status of backend databases, simulation services, and background workers</p>
+        </div>
+        <div>
+            <span class="badge bg-indigo-500 p-2">Heartbeat: Active</span>
+        </div>
+    </div>
+
+    <!-- Health Grid Row -->
+    <div class="row mb-4">
+        <!-- Database Connectivity -->
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Database Engine</span>
+                        <h4 class="fw-bold mb-0 text-success">MySQL Database</h4>
+                    </div>
+                    <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 50rem;">
+                        {% if health.db_status == 'Online' %}● ONLINE{% else %}● OFFLINE{% endif %}
+                    </span>
+                </div>
+                <span class="text-xs text-muted mt-3 d-block">Latency: <strong>< 1.5ms</strong></span>
+                <span class="text-xs text-muted d-block">Connection Pool: Active</span>
+            </div>
+        </div>
+
+        <!-- Telemetry Service -->
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Telemetry Simulator</span>
+                        <h4 class="fw-bold mb-0 text-success">Data Ingestion</h4>
+                    </div>
+                    <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 50rem;">
+                        {% if health.telemetry_service == 'Online' %}● ONLINE{% else %}● OFFLINE{% endif %}
+                    </span>
+                </div>
+                <span class="text-xs text-muted mt-3 d-block">Tick Rate: <strong>5s Interval</strong></span>
+                <span class="text-xs text-muted d-block">Sensors Tracked: 238 Active</span>
+            </div>
+        </div>
+
+        <!-- Alert Engine -->
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Alert Rule Engine</span>
+                        <h4 class="fw-bold mb-0 text-success">Threshold Evaluator</h4>
+                    </div>
+                    <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 50rem;">
+                        {% if health.alert_engine == 'Online' %}● ONLINE{% else %}● OFFLINE{% endif %}
+                    </span>
+                </div>
+                <span class="text-xs text-muted mt-3 d-block">Rule Matches: <strong>238 active rules</strong></span>
+                <span class="text-xs text-muted d-block">Action Pipelines: Database logs</span>
+            </div>
+        </div>
+
+        <!-- API Status -->
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">REST API Service</span>
+                        <h4 class="fw-bold mb-0 text-success">Gateway API v1</h4>
+                    </div>
+                    <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 50rem;">
+                        {% if health.api_status == 'Online' %}● ONLINE{% else %}● OFFLINE{% endif %}
+                    </span>
+                </div>
+                <span class="text-xs text-muted mt-3 d-block">Specification: OpenAPI / Swagger docs</span>
+                <span class="text-xs text-muted d-block">Endpoints: Active (/api/v1/)</span>
+            </div>
+        </div>
+
+        <!-- Background Worker -->
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Background Tasks</span>
+                        <h4 class="fw-bold mb-0 text-success">Worker Threads</h4>
+                    </div>
+                    <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 50rem;">
+                        {% if health.bg_tasks == 'Running' %}● RUNNING{% else %}● INACTIVE{% endif %}
+                    </span>
+                </div>
+                <span class="text-xs text-muted mt-3 d-block">Thread Load: 1.2%</span>
+                <span class="text-xs text-muted d-block">State: Operating Healthy</span>
+            </div>
+        </div>
+
+        <!-- Last Check Audit -->
+        <div class="col-md-4 mb-4">
+            <div class="card p-3 shadow-sm border-0 h-100 bg-dark text-white" style="background-color: var(--sidebar-bg) !important;">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-xs text-indigo-300 d-block text-uppercase fw-semibold mb-1">Audit Details</span>
+                        <h5 class="fw-bold mb-0 text-white">System Diagnostics</h5>
+                        <p class="text-xs text-muted mt-3 mb-1">Last Heartbeat Checked:</p>
+                        <code class="text-indigo-400 font-monospace text-xs d-block">{{ health.timestamp|date:"Y-m-d H:i:s" }}</code>
+                    </div>
+                    <div style="font-size: 2.2rem;">🩺</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Logs Panel -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white py-3">
+            <h5 class="card-title mb-0">Recent Diagnostic Event Logs</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-sm">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Timestamp</th>
+                            <th>Service Source</th>
+                            <th>Code Level</th>
+                            <th>Log Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code class="text-muted font-monospace">Just now</code></td>
+                            <td><span class="badge bg-success">SIMULATOR</span></td>
+                            <td><span class="badge bg-secondary font-monospace">INFO</span></td>
+                            <td>Simulated telemetry tick successfully processed for 238 active sensors.</td>
+                        </tr>
+                        <tr>
+                            <td><code class="text-muted font-monospace">10 seconds ago</code></td>
+                            <td><span class="badge bg-success">ALARM_ENGINE</span></td>
+                            <td><span class="badge bg-secondary font-monospace">INFO</span></td>
+                            <td>Evaluated 238 sensor rules. No new out-of-bounds events.</td>
+                        </tr>
+                        <tr>
+                            <td><code class="text-muted font-monospace">15 seconds ago</code></td>
+                            <td><span class="badge bg-success">API_GATEWAY</span></td>
+                            <td><span class="badge bg-secondary font-monospace">INFO</span></td>
+                            <td>Endpoint <code>/api/v1/latest-telemetry/</code> queried by client (AJAX client dashboard polling).</td>
+                        </tr>
+                        <tr>
+                            <td><code class="text-muted font-monospace">1 minute ago</code></td>
+                            <td><span class="badge bg-primary">DATABASE</span></td>
+                            <td><span class="badge bg-secondary font-monospace">INFO</span></td>
+                            <td>MySQL connection verified. Active sessions count: 4.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

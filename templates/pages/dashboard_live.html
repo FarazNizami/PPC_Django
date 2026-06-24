@@ -1,0 +1,447 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Live Operations Center - SmartPlant Monitor{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">SmartPlant Monitor Control Center</h1>
+            <p class="text-muted mb-0">Real-time integrated plant operations monitoring and diagnostics</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-success p-2" id="live-connection-indicator">● LIVE DATA ENGINE</span>
+            <span class="text-muted" id="live-timestamp">Last Updated: Just now</span>
+        </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="row mb-4">
+        <!-- Plant Health Score -->
+        <div class="col-xl-2 col-md-4 mb-3">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Plant Health</span>
+                        <h3 class="fw-bold mb-0 text-success" id="kpi-health-score">{{ health_score }}%</h3>
+                    </div>
+                    <div style="font-size: 1.8rem;">🛡️</div>
+                </div>
+                <div class="progress mt-2" style="height: 4px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ health_score }}%;" id="kpi-health-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Alarms -->
+        <div class="col-xl-2 col-md-4 mb-3">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Active Alarms</span>
+                        <h3 class="fw-bold mb-0 {% if active_alerts_count > 0 %}text-danger{% else %}text-muted{% endif %}" id="kpi-active-alerts">{{ active_alerts_count }}</h3>
+                    </div>
+                    <div style="font-size: 1.8rem;">🚨</div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Requires prompt action</span>
+            </div>
+        </div>
+
+        <!-- Online Sensors -->
+        <div class="col-xl-2 col-md-4 mb-3">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Online Sensors</span>
+                        <h3 class="fw-bold mb-0 text-indigo-500" id="kpi-online-sensors">{{ online_sensors_count }}</h3>
+                    </div>
+                    <div style="font-size: 1.8rem;">📡</div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Telemetry streams active</span>
+            </div>
+        </div>
+
+        <!-- Offline Sensors -->
+        <div class="col-xl-2 col-md-4 mb-3">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Offline Sensors</span>
+                        <h3 class="fw-bold mb-0 text-muted" id="kpi-offline-sensors">{{ offline_sensors_count }}</h3>
+                    </div>
+                    <div style="font-size: 1.8rem;">🔌</div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Maintenance / Inactive</span>
+            </div>
+        </div>
+
+        <!-- Production KPI -->
+        <div class="col-xl-2 col-md-4 mb-3">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Avg Production</span>
+                        <h3 class="fw-bold mb-0 text-primary" id="kpi-production">{{ production_kpi|floatformat:1 }} tph</h3>
+                    </div>
+                    <div style="font-size: 1.8rem;">🏗️</div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Integrated output rate</span>
+            </div>
+        </div>
+
+        <!-- Energy KPI -->
+        <div class="col-xl-2 col-md-4 mb-3">
+            <div class="card p-3 shadow-sm border-0 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-xs text-muted d-block text-uppercase fw-semibold mb-1">Avg Energy</span>
+                        <h3 class="fw-bold mb-0 text-amber-500" id="kpi-energy">{{ energy_kpi|floatformat:1 }} MW</h3>
+                    </div>
+                    <div style="font-size: 1.8rem;">⚡</div>
+                </div>
+                <span class="text-xs text-muted mt-2 d-block">Active load consumption</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Assistant Grid -->
+    <div class="row mb-4">
+        <!-- Live Chart Panel -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header py-3 bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Plant Core Telemetry Streams</h5>
+                    <span class="badge bg-primary">Real-Time Scroll Chart</span>
+                </div>
+                <div class="card-body">
+                    <div style="height: 350px; width: 100%;">
+                        <canvas id="liveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Panel -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 h-100 d-flex flex-column">
+                <div class="card-header py-3 bg-indigo-900 text-white" style="background-color: #312e81 !important;">
+                    <h5 class="card-title mb-0">🤖 AI Plant Assistant</h5>
+                </div>
+                <div class="card-body d-flex flex-column flex-grow-1">
+                    <!-- Chat Output area -->
+                    <div class="chat-container flex-grow-1 mb-3" id="chat-output" style="max-height: 270px;">
+                        <div class="chat-message bot">
+                            <h3>Welcome! I am the SmartPlant Monitor AI Assistant.</h3>
+                            <p>Ask me about recent anomalies, outlier readings, or current plant efficiency metrics. For example:</p>
+                            <ul>
+                                <li><a href="#" class="suggested-q text-indigo-500">Why did pressure spike?</a></li>
+                                <li><a href="#" class="suggested-q text-indigo-500">Which sensor has abnormal readings?</a></li>
+                                <li><a href="#" class="suggested-q text-indigo-500">Summarize plant performance.</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input form -->
+                    <div class="input-group">
+                        <input type="text" id="chat-input" class="form-control" placeholder="Ask a question..." aria-label="Ask a question...">
+                        <button class="btn btn-primary" type="button" id="chat-send">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plant Divisions Status Cards Grid -->
+    <h4 class="h5 mb-3 text-gray-800 fw-bold">Plant Divisions Operational Status</h4>
+    <div class="row mb-4">
+        {% for div in divisions %}
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="card-title fw-bold mb-0" style="font-size: 1.05rem;">
+                                <a href="{% url 'division_dashboard' div.code|lower %}" class="text-decoration-none text-indigo-500">{{ div.name }}</a>
+                            </h5>
+                            <span class="text-xs text-muted font-monospace">{{ div.code }} Division</span>
+                        </div>
+                        <span class="badge {% if div.alarm_count > 0 %}bg-danger{% else %}bg-success{% endif %}">
+                            {% if div.alarm_count > 0 %}{{ div.alarm_count }} Alarms{% else %}Normal{% endif %}
+                        </span>
+                    </div>
+                    <p class="text-xs text-muted mb-3">{{ div.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center text-xs">
+                        <span>Sensors: <strong>{{ div.sensor_count }}</strong></span>
+                        <a href="{% url 'division_dashboard' div.code|lower %}" class="btn btn-outline-secondary btn-xs py-0.5 px-2">Access Portal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Active Alarms Log -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header py-3 bg-dark text-white">
+            <h5 class="card-title mb-0">Active Alarms Log</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Sensor ID</th>
+                            <th>Sensor Name</th>
+                            <th>Value</th>
+                            <th>Severity</th>
+                            <th>Triggered At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="active-alarms-table-body">
+                        {% for a in recent_alerts %}
+                        {% if a.status == 'active' %}
+                        <tr class="table-danger">
+                            <td><strong>{{ a.sensor.sensor_id }}</strong></td>
+                            <td>{{ a.sensor.name }}</td>
+                            <td><span class="badge bg-danger">{{ a.value|floatformat:2 }}</span></td>
+                            <td><span class="badge bg-warning">{{ a.threshold.severity|upper }}</span></td>
+                            <td>{{ a.triggered_at|date:"H:i:s" }}</td>
+                            <td><a href="{% url 'alerts_view' %}" class="btn btn-outline-danger btn-xs">Manage</a></td>
+                        </tr>
+                        {% endif %}
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">No active alarms. System running clean.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // 1. Chart.js Setup
+    const ctx = document.getElementById('liveChart').getContext('2d');
+    const maxDataPoints = 20;
+    
+    const liveChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Cold Blast Pressure (bar)',
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                    borderWidth: 2,
+                    data: [],
+                    tension: 0.3
+                },
+                {
+                    label: 'Main Blower Power (kW)',
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                    borderWidth: 2,
+                    data: [],
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8' }
+                },
+                y: {
+                    grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                    ticks: { color: '#94a3b8' }
+                }
+            },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } }
+            }
+        }
+    });
+
+    // 2. Real-time Telemetry Polling script
+    function updateDashboard() {
+        $.ajax({
+            url: '/api/v1/latest-telemetry/',
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                const nowStr = new Date().toLocaleTimeString();
+                $('#live-timestamp').text('Last Updated: ' + nowStr);
+                
+                // Fetch pressure/power values from BF
+                const pressVal = data.bf ? data.bf.BF_PRESS_01 ?? 1.4 : 1.4;
+                const pwrVal = data.bf ? data.bf.BF_COAL_01 ?? 150.0 : 150.0;
+
+                // Update Chart.js line
+                if (liveChart.data.labels.length >= maxDataPoints) {
+                    liveChart.data.labels.shift();
+                    liveChart.data.datasets[0].data.shift();
+                    liveChart.data.datasets[1].data.shift();
+                }
+
+                liveChart.data.labels.push(nowStr);
+                liveChart.data.datasets[0].data.push(pressVal);
+                liveChart.data.datasets[1].data.push(pwrVal);
+                liveChart.update();
+
+                // Fetch active alarms count dynamically
+                $.ajax({
+                    url: '/api/v1/alerts/',
+                    type: 'GET',
+                    success: function(alertsData) {
+                        const active = alertsData.filter(a => a.status === 'active');
+                        $('#kpi-active-alerts').text(active.length);
+                        
+                        // Update Health Score dynamically
+                        let criticals = active.filter(a => a.severity === 'critical').length;
+                        let warnings = active.filter(a => a.severity === 'warning').length;
+                        let newHealth = 100 - (criticals * 10) - (warnings * 3);
+                        newHealth = Math.max(0, Math.min(100, newHealth));
+                        
+                        $('#kpi-health-score').text(newHealth + '%');
+                        $('#kpi-health-bar').css('width', newHealth + '%');
+                        
+                        // Update active alarms table
+                        const tbody = $('#active-alarms-table-body');
+                        tbody.empty();
+                        
+                        if (active.length === 0) {
+                            tbody.append('<tr><td colspan="6" class="text-center text-muted py-3">No active alarms. System running clean.</td></tr>');
+                        } else {
+                            active.slice(0, 10).forEach(a => {
+                                const tr = `
+                                    <tr class="table-danger">
+                                        <td><strong>${a.sensor_id}</strong></td>
+                                        <td>${a.sensor_name || 'Sensor Feed'}</td>
+                                        <td><span class="badge bg-danger">${a.value.toFixed(2)}</span></td>
+                                        <td><span class="badge bg-warning">${a.severity ? a.severity.toUpperCase() : 'WARNING'}</span></td>
+                                        <td>${new Date(a.triggered_at).toLocaleTimeString()}</td>
+                                        <td><a href="/alerts/" class="btn btn-outline-danger btn-xs">Manage</a></td>
+                                    </tr>
+                                `;
+                                tbody.append(tr);
+                            });
+                        }
+                    }
+                });
+
+                $('#live-connection-indicator').text('● LIVE DATA ENGINE').removeClass('bg-danger').addClass('bg-success');
+            },
+            error: function() {
+                $('#live-connection-indicator').text('● DISCONNECTED').removeClass('bg-success').addClass('bg-danger');
+            }
+        });
+    }
+
+    // 3. AI Assistant Integration
+    function sendAssistantQuestion(question) {
+        if (!question) return;
+
+        // Append User message
+        $('#chat-output').append(`
+            <div class="chat-message user">
+                <p class="mb-0">${question}</p>
+            </div>
+        `);
+        
+        // Scroll to bottom
+        const container = $('#chat-output');
+        container.scrollTop(container[0].scrollHeight);
+        
+        // Show Bot loading indicator
+        const loadId = 'bot-load-' + Date.now();
+        container.append(`
+            <div class="chat-message bot" id="${loadId}">
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+                <span class="ms-2">Analyzing plant telemetry...</span>
+            </div>
+        `);
+        container.scrollTop(container[0].scrollHeight);
+
+        // API Call
+        $.ajax({
+            url: '/api/v1/assistant/',
+            type: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            data: JSON.stringify({ question: question }),
+            success: function(data) {
+                $(`#${loadId}`).remove();
+                
+                let rawText = data.response;
+                let formatted = rawText
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/### (.*?)(<br>|$)/g, '<h5 class="text-indigo-500 mt-2">$1</h5>')
+                    .replace(/⚠️/g, '⚠️')
+                    .replace(/🚨/g, '🚨')
+                    .replace(/✅/g, '✅');
+
+                container.append(`
+                    <div class="chat-message bot">
+                        ${formatted}
+                    </div>
+                `);
+                container.scrollTop(container[0].scrollHeight);
+            },
+            error: function() {
+                $(`#${loadId}`).remove();
+                container.append(`
+                    <div class="chat-message bot text-danger">
+                        Failed to generate plant analysis insights. Please ensure the server is online.
+                    </div>
+                `);
+                container.scrollTop(container[0].scrollHeight);
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        updateDashboard();
+        setInterval(updateDashboard, 5000);
+
+        // Click suggestions
+        $(document).on('click', '.suggested-q', function(e) {
+            e.preventDefault();
+            const text = $(this).text();
+            sendAssistantQuestion(text);
+        });
+
+        // Click Send button
+        $('#chat-send').click(function() {
+            const val = $('#chat-input').val();
+            if (val) {
+                sendAssistantQuestion(val);
+                $('#chat-input').val('');
+            }
+        });
+
+        // Enter key in input
+        $('#chat-input').keypress(function(e) {
+            if (e.which === 13) {
+                $('#chat-send').click();
+            }
+        });
+    });
+</script>
+{% endblock %}
