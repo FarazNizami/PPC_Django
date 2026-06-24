@@ -85,7 +85,7 @@ WSGI_APPLICATION = 'django_project.wsgi.application'
 DATABASES = {
     'default': {
        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'blast_furnace',
+        'NAME': 'ppc_django',
         'USER': 'root',
         'PASSWORD': 'cdac',
         'HOST': 'localhost',  # or your MySQL server IP
