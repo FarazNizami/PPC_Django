@@ -2,63 +2,128 @@
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
 <!-- Sidebar -->
-<nav id="sidebar" class="text-white d-flex flex-column align-items-center p-3 shadow-lg">
+<nav id="sidebar" class="text-white d-flex flex-column align-items-center p-3 shadow-lg" style="height: 100vh; overflow-y: auto; position: sticky; top: 0;">
     <!-- Toggle Button for Mobile -->
-    <button id="toggleSidebar" class="btn btn-primary d-md-none mb-3">
+    <button id="toggleSidebar" class="btn btn-outline-light d-md-none mb-3">
         ☰
     </button>
 
     <!-- NMDC Logo -->
-    <div class="text-center mb-4">
-        <img src="{% static 'images/nmdc.png' %}" alt="NMDC Logo" class="img-fluid" style="width: 100px;">
+    <div class="text-center mb-3">
+        <h4 class="mt-2 text-uppercase tracking-wider font-semibold" style="font-size: 0.95rem; color: #a5b4fc; font-weight: 700;">SmartPlant</h4>
+        <span class="badge bg-indigo-500 text-xs">MONITOR V1.0</span>
     </div>
 
+    <!-- User Profile Summary (If Logged In) -->
+    {% if user.is_authenticated %}
+    <div class="user-profile-card text-center mb-3 p-2 w-100 rounded" style="background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.08);">
+        <p class="mb-0 text-xs text-indigo-200">User Profile:</p>
+        <a href="{% url 'user_profile' %}" class="text-white text-decoration-none font-semibold d-block">{{ user.username }}</a>
+        <div class="badge bg-indigo-500 mt-1 d-block mx-auto" style="font-size: 0.7rem; width: fit-content;">
+            {{ user.get_role_display }}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Navigation Links -->
-    <ul class="nav flex-column w-100" id="sidebarMenu">
+    <ul class="nav flex-column w-100" id="sidebarMenu" style="font-size: 0.85rem;">
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('sms.html')">
-                <img src="{% static 'images/sms.png' %}" class="me-3 icon"> <span class="nav-text">Steel Melting Shop</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'dashboard' %}">
+                <span class="me-2">🏠</span> <span class="nav-text">Main Dashboard</span>
+            </a>
+        </li>
+        
+        <div class="px-2 py-1 text-xs text-muted text-uppercase font-semibold tracking-wider d-none d-md-block mt-2" style="font-size: 0.65rem;">Operations</div>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'trends' %}">
+                <span class="me-2">📈</span> <span class="nav-text">Historical Trends</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('caster.html')">
-                <img src="{% static 'images/caster.png' %}" class="me-3 icon"> <span class="nav-text">Caster</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'analytics_view' %}">
+                <span class="me-2">🔍</span> <span class="nav-text">Analytics Summary</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('mills.html')">
-                <img src="{% static 'images/mills.png' %}" class="me-3 icon"> <span class="nav-text">Mills</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'executive_dashboard' %}">
+                <span class="me-2">👑</span> <span class="nav-text">Executive Board</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="{% url 'blastfurnace' %}" onclick="loadPage('blast_furnace.html')">
-                <img src="{% static 'images/blastfurnace.png' %}" class="me-3 icon"> <span class="nav-text">Blast Furnace</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'reports_view' %}">
+                <span class="me-2">📄</span> <span class="nav-text">Reports & Export</span>
+            </a>
+        </li>
+
+        <div class="px-2 py-1 text-xs text-muted text-uppercase font-semibold tracking-wider d-none d-md-block mt-2" style="font-size: 0.65rem;">Plant Divisions</div>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'bf' %}">
+                <span class="me-2">🏭</span> <span class="nav-text">Blast Furnace</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('pbs.html')">
-                <img src="{% static 'images/pbs.png' %}" class="me-3 icon"> <span class="nav-text">Power Blowing Station</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'sms' %}">
+                <span class="me-2">🔥</span> <span class="nav-text">Steel Melting Shop</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('sinter.html')">
-                <img src="{% static 'images/sinter.png' %}" class="me-3 icon"> <span class="nav-text">Sinter</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'cst' %}">
+                <span class="me-2">⛓️</span> <span class="nav-text">Caster</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('coke_oven.html')">
-                <img src="{% static 'images/co.png' %}" class="me-3 icon"> <span class="nav-text">Coke Oven</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'mil' %}">
+                <span class="me-2">轧</span> <span class="nav-text">Mills</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="#" onclick="loadPage('bpp.html')">
-                <img src="{% static 'images/boiler.png' %}" class="me-3 icon"> <span class="nav-text">BPP</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'pbs' %}">
+                <span class="me-2">💨</span> <span class="nav-text">Power Blowing Station</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center sidebar-link" href="{% url 'login' %}" onclick="loadPage('login.html')">
-                <img src="{% static 'images/login.png' %}" class="me-3 icon"> <span class="nav-text">Login</span>
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'snt' %}">
+                <span class="me-2">🧱</span> <span class="nav-text">Sinter Plant</span>
             </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'co' %}">
+                <span class="me-2">🪨</span> <span class="nav-text">Coke Oven</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'division_dashboard' 'bpp' %}">
+                <span class="me-2">🧪</span> <span class="nav-text">By Product Plant</span>
+            </a>
+        </li>
+
+        <div class="px-2 py-1 text-xs text-muted text-uppercase font-semibold tracking-wider d-none d-md-block mt-2" style="font-size: 0.65rem;">System Settings</div>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'sensor_management' %}">
+                <span class="me-2">⚙️</span> <span class="nav-text">Sensor Registry</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'alerts_view' %}">
+                <span class="me-2">🚨</span> <span class="nav-text">Alarms Log</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'system_health' %}">
+                <span class="me-2">🩺</span> <span class="nav-text">System Health</span>
+            </a>
+        </li>
+        
+        <li class="nav-item mt-3">
+            {% if user.is_authenticated %}
+            <a class="nav-link d-flex align-items-center sidebar-link text-danger px-2 py-1.5" href="{% url 'logout' %}">
+                <span class="me-2">🚪</span> <span class="nav-text text-danger">Logout</span>
+            </a>
+            {% else %}
+            <a class="nav-link d-flex align-items-center sidebar-link px-2 py-1.5" href="{% url 'login' %}">
+                <span class="me-2">🔑</span> <span class="nav-text">Login</span>
+            </a>
+            {% endif %}
         </li>
     </ul>
 </nav>
@@ -69,33 +134,3 @@
         document.getElementById("sidebar").classList.toggle("collapsed");
     });
 </script>
-
-<!-- CSS for Responsive Sidebar -->
-<style>
-    #sidebar {
-        width: 250px;
-        transition: width 0.3s ease;
-        height: auto;
-    }
-    #sidebar.collapsed {
-        width: 80px;
-    }
-    #sidebar.collapsed .nav-text {
-        display: none;
-    }
-    .nav-text {
-        transition: opacity 0.3s ease;
-    }
-    .icon {
-        width: 30px;
-        height: 30px;
-    }
-    @media (max-width: 768px) {
-        #sidebar {
-            width: 80px;
-        }
-        .nav-text {
-            display: none;
-        }
-    }
-</style>

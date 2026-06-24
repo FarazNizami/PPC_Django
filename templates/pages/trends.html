@@ -1,0 +1,123 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Historical Trends - IoT Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Historical Trends & Performance</h1>
+            <p class="text-muted mb-0">Query and plot historical telemetry data streams</p>
+        </div>
+    </div>
+
+    <!-- Query Filters Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-3">
+            <form method="GET" action="{% url 'trends' %}" class="row g-3 align-items-center">
+                <!-- Sensor Dropdown -->
+                <div class="col-md-4">
+                    <label for="sensor_id" class="form-label text-xs text-muted font-semibold text-uppercase">Select Sensor Tag</label>
+                    <select class="form-select" id="sensor_id" name="sensor_id" onchange="this.form.submit()">
+                        {% for sensor in sensors %}
+                            <option value="{{ sensor.sensor_id }}" {% if sensor.sensor_id == selected_sensor.sensor_id %}selected{% endif %}>
+                                {{ sensor.name }} ({{ sensor.sensor_id }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Date Range Selection -->
+                <div class="col-md-4">
+                    <label class="form-label text-xs text-muted font-semibold text-uppercase d-block">Select Time Window</label>
+                    <div class="btn-group" role="group" aria-label="Time Window Range">
+                        <a href="?sensor_id={{ selected_sensor.sensor_id }}&range=1h" class="btn btn-outline-primary btn-sm {% if range == '1h' %}active{% endif %}">1 Hour</a>
+                        <a href="?sensor_id={{ selected_sensor.sensor_id }}&range=24h" class="btn btn-outline-primary btn-sm {% if range == '24h' %}active{% endif %}">24 Hours</a>
+                        <a href="?sensor_id={{ selected_sensor.sensor_id }}&range=7d" class="btn btn-outline-primary btn-sm {% if range == '7d' %}active{% endif %}">7 Days</a>
+                        <a href="?sensor_id={{ selected_sensor.sensor_id }}&range=30d" class="btn btn-outline-primary btn-sm {% if range == '30d' %}active{% endif %}">30 Days</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-md-end mt-4">
+                    <span class="badge bg-secondary p-2">Location: {{ selected_sensor.location }}</span>
+                    <span class="badge bg-indigo-500 p-2">Unit: {{ selected_sensor.unit|default:"-" }}</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chart Panel -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white py-3">
+            <h5 class="card-title mb-0">Trend Analysis: {{ selected_sensor.name }} ({{ selected_sensor.sensor_id }})</h5>
+        </div>
+        <div class="card-body">
+            {% if not chart_data %}
+            <div class="text-center text-muted py-5">
+                <span style="font-size: 3rem;">📊</span>
+                <p class="mt-2 mb-0">No telemetry data recorded in this time window.</p>
+            </div>
+            {% else %}
+            <div style="height: 400px; width: 100%;">
+                <canvas id="trendChart"></canvas>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    {% if chart_data %}
+    // Parse context lists passed from Django views
+    const labels = {{ chart_labels|safe }};
+    const dataPoints = {{ chart_data|safe }};
+    const unit = "{{ selected_sensor.unit|default:'' }}";
+
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    const trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Reading (' + unit + ')',
+                borderColor: '#6366f1', // indigo-500
+                backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                borderWidth: 2.5,
+                pointRadius: labels.length > 200 ? 0 : 2, // remove dots if dense timeseries
+                pointHoverRadius: 5,
+                data: dataPoints,
+                tension: 0.2,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { 
+                        color: '#94a3b8',
+                        maxTicksLimit: 12 // limit x labels
+                    }
+                },
+                y: {
+                    grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                    ticks: { color: '#94a3b8' },
+                    title: { display: true, text: 'Value (' + unit + ')', color: '#94a3b8' }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}

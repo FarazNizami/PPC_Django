@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPC IIoT Monitoring Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .hero-section {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+        }
+        .feature-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: #6366f1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Landing Header -->
+    <header class="d-flex justify-content-between align-items-center p-4 container">
+        <h4 class="text-uppercase tracking-wider font-semibold mb-0" style="color: #6366f1;">PPC IIoT Platform</h4>
+        <a href="{% url 'login' %}" class="btn btn-outline-light rounded-pill px-4">Sign In</a>
+    </header>
+
+    <!-- Hero Content -->
+    <main class="hero-section container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
+                <span class="badge bg-indigo-500 text-indigo-100 mb-3 px-3 py-2 text-uppercase tracking-wide" style="background-color: #6366f1 !important;">Production Ready</span>
+                <h1 class="display-4 fw-bold mb-3">Industrial Plant Telemetry & Diagnostics</h1>
+                <p class="lead text-indigo-200 mb-4" style="color: #cbd5e1;">
+                    Monitor real-time sensor streams, track equipment health metrics, manage alert rules, and utilize offline AI diagnostics for predictive maintenance.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg rounded-pill px-5" style="background-color: #6366f1; border-color: #6366f1;">Get Started</a>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <!-- Isometric style mockup card -->
+                <div class="card p-4 text-dark bg-light shadow-lg border-0 rounded-4" style="transform: perspective(1000px) rotateY(-10deg) rotateX(10deg); background: rgba(255,255,255,0.95);">
+                    <h5 class="border-bottom pb-2">📡 Live Core Feed Summary</h5>
+                    <div class="row g-3 py-2 text-start">
+                        <div class="col-6">
+                            <span class="text-muted d-block text-xs">COLD BLAST PRESSURE</span>
+                            <strong>4.22 bar</strong> <span class="text-success text-xs">● Optimal</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block text-xs">HEARTH WATER TEMP</span>
+                            <strong>55.3 °C</strong> <span class="text-success text-xs">● Stable</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block text-xs">TURBO BLOWER POWER</span>
+                            <strong>45.3 kW</strong> <span class="text-success text-xs">● Active</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block text-xs">ALARM INDICATOR</span>
+                            <span class="badge bg-success">0 Alarms Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Features Section -->
+    <section class="container py-5 border-top border-secondary">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <span style="font-size: 2.5rem;">⏱️</span>
+                    <h5 class="my-3">Real-time Telemetry</h5>
+                    <p class="text-muted mb-0" style="color: #94a3b8 !important;">5-second live sensor updates, Chart.js integrations, and dynamic state-tracking badges.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <span style="font-size: 2.5rem;">🚨</span>
+                    <h5 class="my-3">Smart Alarms</h5>
+                    <p class="text-muted mb-0" style="color: #94a3b8 !important;">Operator and Engineer role-based alert configurations and event logging.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <span style="font-size: 2.5rem;">🤖</span>
+                    <h5 class="my-3">AI Plant Assistant</h5>
+                    <p class="text-muted mb-0" style="color: #94a3b8 !important;">Diagnostic intelligence offering rule-based and predictive insights for plant operations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center p-4 text-muted text-xs border-top border-secondary">
+        Created by C&IT Dept - NMDC Steel Limited
+    </footer>
+
+</body>
+</html>

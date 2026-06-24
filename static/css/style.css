@@ -1,166 +1,218 @@
+/* CSS Design System with Light/Dark Themes */
+:root {
+    --bg-primary: #f8fafc; /* Slate-50 */
+    --bg-card: #ffffff;
+    --text-primary: #0f172a; /* Slate-900 */
+    --text-secondary: #475569; /* Slate-600 */
+    --border-color: #e2e8f0; /* Slate-200 */
+    --sidebar-bg: #0f172a;
+    --sidebar-text: #94a3b8;
+    --table-header-bg: #f1f5f9;
+    --table-hover-bg: #f8fafc;
+    --accent-color: #4f46e5; /* Indigo-600 */
+    --accent-hover: #4338ca;
+}
+
+[data-theme="dark"] {
+    --bg-primary: #020617; /* Slate-950 */
+    --bg-card: #0f172a; /* Slate-900 */
+    --text-primary: #f8fafc; /* Slate-50 */
+    --text-secondary: #94a3b8; /* Slate-400 */
+    --border-color: #1e293b; /* Slate-800 */
+    --sidebar-bg: #020617;
+    --sidebar-text: #64748b;
+    --table-header-bg: #1e293b; /* Slate-800 */
+    --table-hover-bg: #1e293b;
+    --accent-color: #6366f1; /* Indigo-500 */
+    --accent-hover: #4f46e5;
+}
+
+/* Core Settings */
 body {
-    background-color: #f8f9fa;
-    font-family: Arial, sans-serif;
-}
-
-.card {
-    margin: 10px;
-    border-radius: 10px;
-}
-
-.box {
-    border: 2px solid #007bff;
-    padding: 2px;
-    text-align: center;
-    margin: 1px 0;
-    border-radius: 10px;
-    background-color: white;
-}
-
-input[type="text"] {
-    width: 85px;
-    color: chartreuse;
-    background-color: black;
-}
-
-.card-body {
-    background-color: #f4f3f1;
-    width: 100%;
-    padding: 0px;
-}
-
-table tr {
-    line-height: 1; /* Reduce line spacing */
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, sans-serif;
     margin: 0;
-    padding: 2px 0; /* Reduce vertical padding */
+    transition: background-color 0.25s, color 0.25s;
 }
 
-table td {
-    padding: 4px 8px; /* Adjust padding as needed */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
 }
 
-td p {
-    white-space: nowrap; /* Prevents text from wrapping */
-    overflow: hidden;
-    text-overflow: ellipsis; /* Adds "..." if text overflows */
+.text-muted {
+    color: var(--text-secondary) !important;
 }
 
-/* New CSS for layout adjustments */
-.container-fluid {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-.col-md-5, .col-md-7 {
-    flex: 1;
-    min-width: 45%; /* Ensure columns don't overlap */
-    padding: 0 10px; /* Add some padding between columns */
-}
-
-.card {
-    margin-bottom: 10px; /* Add margin between cards */
-}
-
-.table-borderless td, .table-borderless th {
-    padding: 4px 8px; /* Adjust padding for better alignment */
-}
-
-.d-flex, .d-inline-flex {
-    align-items: center; /* Align items vertically */
-}
-
-/* Ensure CPP/PCI Weights box matches Temperature box width */
-.col-md-7 .card {
-    width: 100%; /* Ensure full width */
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .col-md-5, .col-md-7 {
-        flex: 0 0 100%;
-        max-width: 100%;
-    }
-}
-
-/* Original styles from static/css/style.css */
-.table {
-    margin-bottom: unset;
-    margin-top: unset;
-}
-
-.green {
-    background-color: green;
-}
-
-.red {
-    background-color: red;
-}
-
-input[type="text"] {
-    width: 70px;
-    padding: 5px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-    text-align: center;
-}
-
-.table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.table th, .table td {
-    padding: 8px;
-    border: 1px solid #ddd;
-    text-align: left;
-}
-
-.table-borderless td, 
-.table-borderless th {
-    border: none;
-}
-
-h5.card-title {
-    font-size: 1.2rem;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.mt-4 {
-    margin-top: 1.5rem;
-}
-
+/* Sidebar Styling */
 #sidebar {
-    align-self: stretch;   /* Ensure the sidebar stretches to full height */
-    background: #cfc9c9; /* White Background */
-    box-shadow: 5px 0 10px rgba(0, 0, 0, 0.2); /* Subtle Shadow */
-    padding-top: 20px;
-    height: 100vh; /* Set height to full viewport height */
+    width: 260px;
+    background-color: var(--sidebar-bg);
+    min-height: 100vh;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s;
+    border-right: 1px solid var(--border-color);
+    z-index: 100;
+}
+
+#sidebar.collapsed {
+    width: 80px;
+}
+
+#sidebar.collapsed .nav-text,
+#sidebar.collapsed .user-profile-card {
+    display: none;
 }
 
 .sidebar-link {
-    color: black !important; /* Black text */
-    font-size: 16px;
-    font-weight: 500;
-    padding: 12px 20px;
+    color: var(--sidebar-text) !important;
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 2px 12px;
     display: flex;
     align-items: center;
-    transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+    font-weight: 500;
 }
 
 .sidebar-link:hover {
-    background: black; /* Black background on hover */
-    color: white !important; /* White text on hover */
-    border-radius: 5px;
-    align-items: baseline;
+    background-color: #1e293b;
+    color: #f8fafc !important;
 }
 
-.icon {
-    width: 32px; /* Increased size */
+.sidebar-link.active {
+    background-color: var(--accent-color);
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
 }
 
+/* Cards */
+.card {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: background-color 0.25s, border-color 0.25s;
+}
+
+.card-header {
+    background-color: var(--table-header-bg) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    font-weight: 600;
+}
+
+/* Tables */
 .table {
-    width: 100%;
-    border-collapse: collapse;
-    border: 1px solid #009e00;
+    color: var(--text-primary) !important;
+}
+
+.table th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background-color: var(--table-header-bg) !important;
+    border-bottom: 2px solid var(--border-color);
+    padding: 12px 16px;
+}
+
+.table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+    background-color: transparent !important;
+}
+
+.table-hover tbody tr:hover td {
+    background-color: var(--table-hover-bg) !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd) td {
+    background-color: rgba(0, 0, 0, 0.015) !important;
+}
+
+[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) td {
+    background-color: rgba(255, 255, 255, 0.015) !important;
+}
+
+/* Telemetry values styling */
+.telemetry-value {
+    font-weight: 700;
+    color: var(--text-primary);
+    background-color: var(--table-header-bg);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    display: inline-block;
+    min-width: 60px;
+    text-align: center;
+}
+
+/* Inputs and Forms in Dark Mode */
+.form-control, .form-select {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25) !important;
+    border-color: var(--accent-color) !important;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    padding: 8px;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--table-header-bg);
+}
+
+/* AI Assistant Widget styles */
+.chat-container {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px;
+    background-color: var(--bg-primary);
+}
+
+.chat-message {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 85%;
+    font-size: 0.9rem;
+}
+
+.chat-message.user {
+    background-color: var(--accent-color);
+    color: white;
+    margin-left: auto;
+}
+
+.chat-message.bot {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    margin-right: auto;
+}
+
+.chat-message.bot h3 {
+    font-size: 1rem;
+    margin-top: 0;
+    color: var(--accent-color);
 }

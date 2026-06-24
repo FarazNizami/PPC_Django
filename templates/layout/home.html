@@ -1,11 +1,215 @@
 {% extends 'layout/base.html' %}
+{% load static %}
 
-{% block title %}CLOUD_PROJECT{% endblock %}
+{% block title %}NMDC Steel Limited - Industrial IoT Platform{% endblock %}
 
 {% block content %}
-    <h2>Welcome, {{ user.username }}!</h2>
-    <a href="{% url 'blastfurnace' %}">Go to Blast Furnace</a>
-   
-{% endblock %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Industrial IoT Monitoring Center</h1>
+        <p class="text-muted">Welcome back, <strong>{{ user.username }}</strong> ({{ user.get_role_display }})</p>
+    </div>
 
+    <!-- Quick Status Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-primary border-4 shadow-sm py-2">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Active Sensors</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">54 / 54</div>
+                        </div>
+                        <div class="col-auto">
+                            <span style="font-size: 2rem;">📡</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-success border-4 shadow-sm py-2">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Alarms</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">0</div>
+                        </div>
+                        <div class="col-auto">
+                            <span style="font-size: 2rem;">🔔</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-warning border-4 shadow-sm py-2">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Plant Load</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">Optimal</div>
+                        </div>
+                        <div class="col-auto">
+                            <span style="font-size: 2rem;">⚡</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-info border-4 shadow-sm py-2">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">API Status</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">v1 (Online)</div>
+                        </div>
+                        <div class="col-auto">
+                            <span style="font-size: 2rem;">🔌</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plant Shops Grid -->
+    <h4 class="mb-3">Plant Divisions</h4>
+    <div class="row">
+        <!-- Blast Furnace Card -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 hover-card">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #ffebee; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/blastfurnace.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Blast Furnace</h5>
+                    <p class="card-text text-muted text-xs">Real-time pressure, temperatures, flows, and telemetry feeds.</p>
+                    <span class="badge bg-success mb-3">Online</span>
+                    <a href="{% url 'blastfurnace' %}" class="btn btn-primary btn-sm w-100 rounded-pill">Open Dashboard</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Steel Melting Shop -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #f3e5f5; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/sms.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Steel Melting Shop</h5>
+                    <p class="card-text text-muted text-xs">Monitors oxygen converters, lances, and scrap charging systems.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Caster -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #e8f5e9; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/caster.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Caster</h5>
+                    <p class="card-text text-muted text-xs">Casting machine parameters, cooling sprays, and slab metrics.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mills -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #e3f2fd; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/mills.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Mills</h5>
+                    <p class="card-text text-muted text-xs">Rolling mill speed, reheating furnace, and gauge telemetry.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Power Blowing Station -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #fff8e1; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/pbs.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Power Blowing Station</h5>
+                    <p class="card-text text-muted text-xs">Controls wind pressure and flow supply to the Blast Furnace.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sinter -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #f1f8e9; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/sinter.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Sinter Plant</h5>
+                    <p class="card-text text-muted text-xs">Monitors raw material mixing, burn temperatures, and ignition hoods.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coke Oven -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #eceff1; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/co.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">Coke Oven</h5>
+                    <p class="card-text text-muted text-xs">Tracks carbonization periods, battery temperatures, and pushes.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BPP -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card shadow-sm border-0 h-100 opacity-75">
+                <div class="card-body text-center p-4">
+                    <div class="icon-wrapper mb-3 mx-auto" style="background-color: #efebe9; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <img src="{% static 'images/boiler.png' %}" style="width: 32px;" onerror="this.src='https://placehold.co/32'">
+                    </div>
+                    <h5 class="card-title">BPP</h5>
+                    <p class="card-text text-muted text-xs">By-Product Plant fuel logs, gas recovery, and utility boilers.</p>
+                    <span class="badge bg-secondary mb-3">Coming Soon</span>
+                    <button class="btn btn-outline-secondary btn-sm w-100 rounded-pill" disabled>Under Development</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
 {% endblock %}

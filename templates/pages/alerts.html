@@ -1,0 +1,180 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Alert Notification Center - IoT Platform{% block title_suffix %}{% endblock %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Alert Notification Center</h1>
+            <p class="text-muted mb-0">Monitor active warnings and historical alarm logs</p>
+        </div>
+    </div>
+
+    <!-- Alert Messages Feedback -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- 1. ACTIVE UNRESOLVED ALARMS -->
+    <div class="card shadow-sm border-0 mb-4 border-start border-danger border-4">
+        <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0 text-danger fw-bold">🚨 Active Unresolved Alarms</h5>
+            <span class="badge bg-danger">{{ active_alerts.count }} Active</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Alert ID</th>
+                            <th>Sensor Tag</th>
+                            <th>Alarm Rule</th>
+                            <th>Trigger Value</th>
+                            <th>Severity</th>
+                            <th>Triggered At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not active_alerts %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">No active alarms. Plant is running healthy.</td>
+                        </tr>
+                        {% else %}
+                            {% for alert in active_alerts %}
+                            <tr>
+                                <td><code>#{{ alert.id }}</code></td>
+                                <td><code class="text-indigo-500 font-monospace">{{ alert.sensor.sensor_id }}</code></td>
+                                <td><strong>{{ alert.sensor.name }} Limit Exceeded</strong></td>
+                                <td><span class="badge bg-danger">{{ alert.value|floatformat:2 }} {{ alert.sensor.unit }}</span></td>
+                                <td>
+                                    {% if alert.threshold.severity == 'critical' %}
+                                        <span class="badge bg-danger">CRITICAL</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">WARNING</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ alert.triggered_at|date:"Y-m-d H:i:s" }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{% url 'alerts_view' %}" style="display:inline-block;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                                        <input type="hidden" name="action" value="acknowledge">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm rounded-pill px-3 me-1">Acknowledge</button>
+                                    </form>
+                                    <form method="POST" action="{% url 'alerts_view' %}" style="display:inline-block;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                                        <input type="hidden" name="action" value="resolve">
+                                        <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3">Resolve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ACKNOWLEDGED ALARMS -->
+    <div class="card shadow-sm border-0 mb-4 border-start border-warning border-4">
+        <div class="card-header bg-dark text-white py-3">
+            <h5 class="card-title mb-0 text-warning fw-bold">⚠️ Acknowledged Active Alarms</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Alert ID</th>
+                            <th>Sensor Tag</th>
+                            <th>Alarm Rule</th>
+                            <th>Value</th>
+                            <th>Acknowledged By</th>
+                            <th>Acknowledged At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not acknowledged_alerts %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">No acknowledged alerts currently.</td>
+                        </tr>
+                        {% else %}
+                            {% for alert in acknowledged_alerts %}
+                            <tr>
+                                <td><code>#{{ alert.id }}</code></td>
+                                <td><code class="text-indigo-500 font-monospace">{{ alert.sensor.sensor_id }}</code></td>
+                                <td>{{ alert.sensor.name }} Limit Exceeded</td>
+                                <td><span class="badge bg-warning text-dark">{{ alert.value|floatformat:2 }} {{ alert.sensor.unit }}</span></td>
+                                <td><strong>{{ alert.acknowledged_by.username }}</strong></td>
+                                <td>{{ alert.acknowledged_at|date:"H:i:s (Y-m-d)" }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{% url 'alerts_view' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                                        <input type="hidden" name="action" value="resolve">
+                                        <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3">Resolve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. RESOLVED HISTORICAL LOGS -->
+    <div class="card shadow-sm border-0 border-start border-success border-4">
+        <div class="card-header bg-dark text-white py-3">
+            <h5 class="card-title mb-0 text-success fw-bold">✅ Resolved Alarm History</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="table-secondary">
+                            <th>Alert ID</th>
+                            <th>Sensor Tag</th>
+                            <th>Alarm Rule</th>
+                            <th>Trigger Value</th>
+                            <th>Triggered At</th>
+                            <th>Resolved At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not resolved_alerts %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">No historical resolved logs.</td>
+                        </tr>
+                        {% else %}
+                            {% for alert in resolved_alerts %}
+                            <tr>
+                                <td><code>#{{ alert.id }}</code></td>
+                                <td><code class="text-indigo-500 font-monospace">{{ alert.sensor.sensor_id }}</code></td>
+                                <td>{{ alert.sensor.name }} Limit Exceeded</td>
+                                <td>{{ alert.value|floatformat:2 }} {{ alert.sensor.unit }}</td>
+                                <td>{{ alert.triggered_at|date:"Y-m-d H:i:s" }}</td>
+                                <td>{{ alert.resolved_at|date:"Y-m-d H:i:s" }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
